@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+<title>Sermirav Exchange Hermes</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root { --greet-cycle:12s; --emblem-opacity:0.3; --shine-time:8s; --hh:4.6vh; --gap:1.2vw; --f-body:'Oswald','Arial Narrow',Arial,sans-serif; --f-num:'Bebas Neue','Oswald','Arial Narrow',Impact,sans-serif; }
+html,body { width:100%; height:100%; overflow:hidden; background:#f1f6fd; color:#f8fafc; font-family:var(--f-body); -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+
+.shell { width:100vw; height:100vh; height:100dvh; display:grid; grid-template-rows:12vh auto 1fr; gap:0.5vh; padding:0.6vh 0.8vw; padding-top:calc(0.6vh + env(safe-area-inset-top,0px)); padding-bottom:calc(0.6vh + env(safe-area-inset-bottom,0px));
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255,255,255,1) 0, rgba(255,255,255,0) 38%),
+    radial-gradient(circle at 88% 30%, rgba(191,226,252,0.3) 0, rgba(191,226,252,0) 38%),
+    radial-gradient(circle at 30% 85%, rgba(205,214,254,0.28) 0, rgba(205,214,254,0) 40%),
+    radial-gradient(circle at 80% 95%, rgba(255,255,255,0.95) 0, rgba(255,255,255,0) 36%),
+    linear-gradient(180deg,#fafcff 0%,#eef5fe 100%); }
+
+/* ---------- HEADER ---------- */
+.header { background:linear-gradient(135deg,rgba(255,255,255,0.96) 0%,rgba(235,244,255,0.9) 100%); border:1px solid rgba(255,255,255,0.95); border-radius:14px; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; padding:0 3vw; gap:1.5vw;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,1), inset 0 -2px 6px rgba(130,170,220,0.3), 0 10px 28px rgba(30,60,140,0.18); }
+.brand-top { font-family:var(--f-num); font-size:6.2vh; letter-spacing:0.2em; line-height:1; color:#0f1e4a; -webkit-text-stroke:0.02em currentColor; text-shadow:0 0.3vh 0.5vh rgba(15,30,74,0.22); }
+.brand-box { width:max-content; white-space:nowrap; transform-origin:0 50%; }
+.brand-top .ex { color:#2a62bc; }
+.brand-line { height:0.3vh; margin:0.35vh 0; background:linear-gradient(90deg,#d4a72c 0%,rgba(212,167,44,0.15) 100%); border-radius:2px; }
+.brand-sub { font-size:3.4vh; letter-spacing:0.45em; font-weight:700; line-height:1; color:#b8860b; text-shadow:none; }
+@supports ((-webkit-background-clip:text) or (background-clip:text)) {
+  .brand-sub { background-image:linear-gradient(180deg,#dcaa2e 0%,#b8860b 55%,#8a6208 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; }
+}
+.weather-row { display:flex; align-items:center; gap:0.8vw; justify-content:center; }
+.w-icon { width:7vh; height:7vh; animation:wPulse 3s ease-in-out infinite; }
+.w-icon svg { width:100%; height:100%; filter:drop-shadow(0 1px 2px rgba(15,30,74,0.45)); }
+#wTemp { font-size:5.5vh; font-weight:700; color:#0f1e4a; line-height:1; }
+.clock-wrap { text-align:right; position:relative; }
+.clock-time { font-family:var(--f-num); font-size:8vh; letter-spacing:0.08em; line-height:1; color:#0f1e4a; cursor:pointer; }
+.clock-s { font-size:5vh; color:#6b7fa8; }
+.offline { display:none; position:absolute; right:0; bottom:-1.4vh; font-size:1.5vh; font-weight:700; letter-spacing:0.2em; color:#f59e0b; }
+.offline.show { display:block; }
+@keyframes wPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+/* ---------- ANTET CUBE ANIMATION ---------- */
+.cols, .row { display:grid; grid-template-columns:5.7fr 1.5fr; gap:var(--gap); }
+.hgroup, .cap { display:grid; grid-template-columns:1fr 2.35fr 2.35fr; gap:2vw; padding-right:var(--gap); border:1px solid transparent; }
+.hlab { display:flex; align-items:center; justify-content:center; padding-left:0.14em; height:var(--hh); border-radius:10px; font-size:3.6vh; color:#ffffff; font-weight:900; letter-spacing:0.14em; text-transform:uppercase; background:linear-gradient(135deg,rgba(48,82,125,0.95) 0%,rgba(22,38,62,0.95) 100%); border:1px solid rgba(180,220,255,0.4); box-shadow:inset 0 1px 0 rgba(255,255,255,0.4); }
+.hcell { height:var(--hh); overflow:hidden; border-radius:10px; font-size:3.6vh; font-weight:900; letter-spacing:0.14em; text-transform:uppercase; text-align:center; color:#ffffff; border:1px solid rgba(180,220,255,0.4); box-shadow:inset 0 1px 0 rgba(255,255,255,0.4); }
+.hcell.buy { background:linear-gradient(135deg,rgba(36,104,76,0.92) 0%,rgba(18,58,42,0.92) 100%); color:#ffffff; }
+.hcell.sell { background:linear-gradient(135deg,rgba(104,36,46,0.92) 0%,rgba(58,18,24,0.92) 100%); color:#ffffff; }
+.hcell.card { background:linear-gradient(180deg,rgba(255,206,96,0.9) 0%,rgba(150,100,12,0.9) 100%); border-color:rgba(255,255,255,0.6); color:#fff8e1; }
+
+.hdr-cube-wrap { height:var(--hh); width:100%; overflow:hidden; }
+.hdr-cube-track { display:flex; flex-direction:column; animation: boardLoop 9s ease-in-out infinite; }
+.hdr-cube-item { height:var(--hh); display:flex; align-items:center; justify-content:center; white-space:nowrap; gap:0.6vw; font-size:3.4vh; font-weight:900; letter-spacing:0.12em; }
+.hdr-cube-item svg { width:3.4vh; height:3.4vh; flex-shrink:0; }
+
+@keyframes boardLoop {
+  0%, 55.56% { transform: translateY(0); }
+  66.67%, 88.89% { transform: translateY(-4.6vh); }
+  100% { transform: translateY(-9.2vh); }
+}
+
+/* coloana VANZARE CARD / POS e mai lata (1.5fr), scrisul ramane ca la celelalte casete */
+
+/* ---------- RÂNDURI ---------- */
+.list { display:grid; grid-template-rows:repeat(10,1fr); gap:0.8vh; min-height:0; }
+.row { min-height:0; }
+.cap { position:relative; min-height:0; border-radius:12px; overflow:hidden;
+  background:linear-gradient(135deg,#345484 0%,#182a4a 100%);
+  border-color:rgba(180,220,255,0.55);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,0.75), inset 1px 0 0 rgba(255,255,255,0.35), inset 0 -3px 7px rgba(0,0,0,0.35), inset 0 0 30px rgba(140,190,255,0.2),
+    0 0.4vh 0.5vh -0.1vh rgba(5,10,30,0.5), 0 1.1vh 2.2vh -0.3vh rgba(30,80,180,0.4); }
+.cap::before { content:""; position:absolute; left:0; right:0; top:0; bottom:0; border-radius:12px; z-index:0; pointer-events:none;
+  background:linear-gradient(115deg,rgba(255,255,255,0.18) 0%,rgba(255,255,255,0.04) 32%,rgba(255,255,255,0) 55%); }
+.cap > * { position:relative; z-index:1; }
+.cur-info { display:flex; align-items:center; gap:0.5vw; padding-left:calc(9.4vh + 1.2vw); min-width:0; }
+
+/* STEAGURI COLORATE MICI DIN STÂNGA */
+.flag-box { position:absolute; top:-0.8vh; bottom:-0.8vh; left:0; width:9.4vh; overflow:hidden; background:#0f172a; transform-origin:0 50%; animation:flutter 6s ease-in-out infinite;
+  -webkit-mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90C98 14 82 30 90 46C98 62 82 78 90 100H0Z'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H90C98 14 82 30 90 46C98 62 82 78 90 100H0Z'/%3E%3C/svg%3E");
+  -webkit-mask-size:100% 100%; mask-size:100% 100%; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; }
+.flag-box::after { content:""; position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.34) 0vh,rgba(0,0,0,0.3) 2.4vh,rgba(255,255,255,0.34) 4.8vh); background-size:4.8vh 100%;
+  animation:wave 5s linear infinite; }
+.flag-box svg, .af svg { position:absolute; top:0; left:0; width:100%; height:100%; display:block; }
+@keyframes flutter { 0%,100% { transform:skewY(2deg) scaleX(0.98); } 50% { transform:skewY(-4deg) scaleX(1.05); } }
+@keyframes wave { 0% { background-position:0 0; } 100% { background-position:4.8vh 0; } }
+.row:nth-child(2n) .flag-box { animation-delay:-0.8s; }
+.row:nth-child(3n) .flag-box { animation-delay:-1.6s; }
+.row:nth-child(2n) .flag-box::after { animation-delay:-0.9s; }
+.row:nth-child(3n) .flag-box::after { animation-delay:-1.5s; }
+
+.cur-txt { display:flex; flex-direction:column; justify-content:center; min-width:0; }
+.cur-code { display:none; font-family:var(--f-num); font-size:5.6vw; letter-spacing:0.06em; color:#fff; line-height:1; }
+.cur-name { font-size:2.9vh; color:#ffffff; font-weight:700; text-transform:uppercase; letter-spacing:0.01em; line-height:1.05; text-shadow:0 1px 3px rgba(0,0,0,0.6), 0 0 8px rgba(10,25,60,0.95); }
+
+/* VALORI CUMPĂRARE / VÂNZARE */
+.nb { display:flex; align-items:center; justify-content:center; margin:0.1vh 0; padding-left:0.32em; font-family:var(--f-num); font-size:6.9vh; font-weight:bold; letter-spacing:0.32em; line-height:1; white-space:nowrap; min-width:0; color:#ffffff; text-shadow:0 1px 3px rgba(0,0,0,0.55); }
+
+.nbv { display:inline-block; transform:scaleY(1.15); transform-origin:50% 16%; }
+
+/* CARDURI GOLD LA POS */
+.cardbox { display:flex; align-items:center; justify-content:center; border-radius:12px; font-family:var(--f-num); font-size:6.4vh; font-weight:bold; letter-spacing:0.03em; line-height:1; white-space:nowrap; overflow:hidden; min-width:0; color:#fff8e1; text-shadow:0 2px 4px rgba(0,0,0,0.45);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.42) 0%,rgba(255,255,255,0.06) 46%,rgba(255,255,255,0) 52%),
+    linear-gradient(135deg,rgba(255,208,100,0.9) 0%,rgba(184,126,16,0.88) 100%);
+  border:1px solid rgba(255,255,255,0.7);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,0.95), inset 1px 0 0 rgba(255,255,255,0.4), inset 0 -3px 7px rgba(90,50,0,0.45),
+    0 0.4vh 0.5vh -0.1vh rgba(60,30,0,0.55), 0 1.1vh 2.2vh -0.3vh rgba(150,100,10,0.55); }
+.nb.up { animation:gNum 0.7s ease-in-out; } .cardbox.up { animation:gCard 0.7s ease-in-out; }
+@keyframes gNum { 50% { text-shadow:0 0 18px rgba(255,255,255,0.9); transform:scale(1.04,1.2); } }
+@keyframes gCard { 50% { box-shadow:0 0 20px rgba(212,167,44,0.8); transform:scale(1.04); } }
+
+/* ---------- FUNDAL RAND: dara de culoare din steag (7% - 70% din rând) ---------- */
+.cur-emblem {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7%;
+  right: 30%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--emblem-opacity);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 30%, #000 78%, rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, #000 30%, #000 78%, rgba(0,0,0,0) 100%);
+}
+.cur-emblem .wash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+.cur-emblem .wash svg { width: 100%; height: 100%; display: block; filter: blur(7px) saturate(1.1); }
+
+/* ---------- STEAGUL PORNEȘTE DE LA 70% SPRE DREAPTA ---------- */
+.flag-blue {
+  position: absolute; top: 0; bottom: 0; left: 70%; right: 0; z-index: 0; pointer-events: none; overflow: hidden;
+  mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 45%, rgba(0,0,0,1) 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 45%, rgba(0,0,0,1) 100%);
+}
+.flag-blue svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: block; opacity: 0.52; }
+.flag-blue::after {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,0.18) 0vh, rgba(0,20,60,0.2) 7vh, rgba(255,255,255,0.18) 14vh);
+}
+
+/* ---------- TEMA ALBASTRA (implicita): Vanzare card ramane aurie, cu cifre albe ---------- */
+html:not([class*="theme-"]) .cardbox { color:#ffffff; text-shadow:0 2px 4px rgba(60,35,0,0.55); }
+
+/* ---------- TEMA ALBA (clasica, ca la Centru): se alege din Admin -> Tema ecran ---------- */
+html.theme-white, .theme-white body { background:#f4f6f9; }
+.theme-white .shell { background:#f4f6f9; }
+.theme-white .header { background:#ffffff; border:1px solid #e3e6ea; box-shadow:inset 0 -3px 0 #dcdfe4, 0 4px 20px rgba(0,0,0,0.05); }
+.theme-white .brand-top { color:#1a7a3a; text-shadow:2px 2px 4px rgba(0,0,0,0.1); }
+.theme-white .brand-top .ex { color:#a37a00; }
+.theme-white .brand-sub { background-image:none; -webkit-text-fill-color:#111111; color:#111111; }
+.theme-white #wTemp, .theme-white .clock-time { color:#111111; }
+.theme-white .clock-s { color:rgba(0,0,0,0.35); }
+.theme-white .hlab, .theme-white .hcell.buy, .theme-white .hcell.sell { background:#e9ecef; border:1px solid transparent; box-shadow:inset 0 -3px 0 #ced4da; text-shadow:none; }
+.theme-white .hlab { color:#495057; }
+.theme-white .hcell.buy { color:#1a7a3a; }
+.theme-white .hcell.sell { color:#b3261e; }
+.theme-white .hcell.card { background:linear-gradient(180deg,#1a3f8f 0%,#0d2454 100%); color:#ffffff; border:1px solid rgba(13,36,84,0.6); box-shadow:none; text-shadow:none; }
+.theme-white .hcell.card svg { stroke:#ffffff; }
+.theme-white .cap { background:#ffffff; border:1px solid #e1e5eb; box-shadow:none; }
+.theme-white .row:nth-child(even) .cap { background:#fafbfc; }
+.theme-white .cap::before, .theme-white .cap::after, .theme-white .cardbox::after, .theme-white .cur-emblem, .theme-white .flag-blue { display:none; }
+.theme-white .cur-name, .theme-white .cur-code { color:#8f6a08; text-shadow:0 1px 0 rgba(255,255,255,0.6); }
+.theme-white .nb { border-radius:12px; text-shadow:1px 1px 2px rgba(0,0,0,0.1); }
+.theme-white .nb.buy { background:linear-gradient(135deg,#eafaf1 0%,#cbf3db 100%); box-shadow:inset 0 0 0 2.5px #24b663; color:#1a7a3a; }
+.theme-white .nb.sell { background:linear-gradient(135deg,#fdf2f2 0%,#fcd0d1 100%); box-shadow:inset 0 0 0 2.5px #fe4a49; color:#b3261e; }
+.theme-white .cardbox { background:linear-gradient(180deg,rgba(255,255,255,0.30) 0%,rgba(255,255,255,0) 50%), linear-gradient(180deg,#2a5bd0 0%,#16367f 100%); border:1px solid #0d2454; border-radius:12px; color:#ffffff; text-shadow:0 2px 4px rgba(0,20,70,0.5); box-shadow:0 4px 12px rgba(0,0,0,0.22); }
+
+/* ---------- TEMA EXECUTIVE (singura tema inchisa, profesionala): albastru de noapte + auriu; antet si Vanzare card aurii ---------- */
+html.theme-pro, .theme-pro body { background:#0b1322; }
+.theme-pro .shell { background:radial-gradient(circle at 14% 0%,rgba(70,104,176,0.30) 0,rgba(70,104,176,0) 46%), radial-gradient(circle at 90% 100%,rgba(212,175,55,0.10) 0,rgba(212,175,55,0) 40%), linear-gradient(180deg,#101c36 0%,#0a1222 100%); }
+.theme-pro:not(.has-greet) .header { background:linear-gradient(180deg,rgba(255,255,255,0.38) 0%,rgba(255,255,255,0) 50%), linear-gradient(135deg,#F6D98B 0%,#D4AF37 48%,#A6791A 100%); border:1px solid #FFE9A8; box-shadow:inset 0 1px 0 rgba(255,255,255,0.7), 0 8px 22px rgba(0,0,0,0.45); }
+.theme-pro:not(.has-greet) .brand-top { color:#10203f; -webkit-text-stroke:0; text-shadow:0 1px 0 rgba(255,255,255,0.35); }
+.theme-pro:not(.has-greet) .brand-top .ex { color:#1d3a75; }
+.theme-pro:not(.has-greet) .brand-line { background:linear-gradient(90deg,#10203f 0%,rgba(16,32,63,0.15) 100%); }
+.theme-pro:not(.has-greet) .brand-sub { background-image:none; -webkit-text-fill-color:#3a2a00; color:#3a2a00; }
+.theme-pro:not(.has-greet) #wTemp, .theme-pro:not(.has-greet) .clock-time { color:#10203f; text-shadow:0 1px 0 rgba(255,255,255,0.35); }
+.theme-pro:not(.has-greet) .clock-s { color:#5a4a1a; }
+.theme-pro .hlab { background:linear-gradient(180deg,rgba(255,255,255,0.14) 0%,rgba(255,255,255,0.05) 100%); color:#dbe3f1; border:1px solid rgba(255,255,255,0.20); box-shadow:inset 0 1px 0 rgba(255,255,255,0.16); text-shadow:none; }
+.theme-pro .hcell.buy { background:linear-gradient(180deg,rgba(255,255,255,0.30) 0%,rgba(255,255,255,0) 55%), linear-gradient(135deg,#19b97d 0%,#0b8f60 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.40); box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), 0 3px 10px rgba(0,0,0,0.35); text-shadow:0 1px 2px rgba(0,40,30,0.5); }
+.theme-pro .hcell.sell { background:linear-gradient(180deg,rgba(255,255,255,0.30) 0%,rgba(255,255,255,0) 55%), linear-gradient(135deg,#e24662 0%,#b01c3a 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.40); box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), 0 3px 10px rgba(0,0,0,0.35); text-shadow:0 1px 2px rgba(70,0,20,0.5); }
+.theme-pro .hcell.card { background:linear-gradient(180deg,rgba(255,255,255,0.38) 0%,rgba(255,255,255,0) 55%), linear-gradient(135deg,#F6D98B 0%,#D4AF37 50%,#A6791A 100%); color:#2a1d00; border:1px solid #FFE9A8; box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 10px rgba(0,0,0,0.35); text-shadow:0 1px 0 rgba(255,255,255,0.35); }
+.theme-pro .hcell.card svg { stroke:#2a1d00; }
+.theme-pro .cap { background:linear-gradient(180deg,rgba(255,255,255,0.08) 0%,rgba(255,255,255,0.03) 100%); border:1px solid rgba(255,255,255,0.11); box-shadow:inset 0 1px 0 rgba(255,255,255,0.07); }
+.theme-pro .cap::before, .theme-pro .cap::after, .theme-pro .cardbox::after, .theme-pro .cur-emblem, .theme-pro .flag-blue { display:none; }
+.theme-pro .cur-name, .theme-pro .cur-code { color:#dbe3f1; text-shadow:0 1px 2px rgba(0,0,0,0.5); }
+.theme-pro .nb { border-radius:0; text-shadow:none; }
+.theme-pro .nb.buy { color:#4be08a; box-shadow:inset 0.45vh 0 0 #4be08a; background:linear-gradient(90deg,rgba(75,224,138,0.18) 0%,rgba(75,224,138,0) 70%); }
+.theme-pro .nb.sell { color:#ff6b6b; box-shadow:inset 0.45vh 0 0 #ff6b6b; background:linear-gradient(90deg,rgba(255,107,107,0.18) 0%,rgba(255,107,107,0) 70%); }
+.theme-pro .cardbox { background:linear-gradient(180deg,rgba(255,255,255,0.40) 0%,rgba(255,255,255,0.06) 46%,rgba(255,255,255,0) 52%), linear-gradient(135deg,#E8C25A 0%,#C9A227 45%,#8B6508 100%); border:1px solid #FFE9A8; border-radius:10px; color:#ffffff; text-shadow:0 2px 4px rgba(60,35,0,0.6); box-shadow:inset 0 1px 0 rgba(255,255,255,0.6), 0 4px 12px rgba(0,0,0,0.4); }
+
+/* ---------- TEMA CROM (otel) pe fond alb: totul care era auriu e crom; Cumparam verde, Vindem rosu, Vanzare card gunmetal ---------- */
+html.theme-brass, .theme-brass body { background:#ffffff; }
+.theme-brass .shell { background:linear-gradient(180deg,#ffffff 0%,#eef1f5 100%); }
+.theme-brass:not(.has-greet) .header { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#d3dae3 0%,#9aa5b2 45%,#566170 100%); border:1px solid #e8edf3; box-shadow:inset 0 1px 0 rgba(255,255,255,0.8), 0 8px 20px rgba(40,55,75,0.30); }
+.theme-brass:not(.has-greet) .brand-top { color:#ffffff; -webkit-text-stroke:0; text-shadow:0 1px 3px rgba(20,30,45,0.55); }
+.theme-brass:not(.has-greet) .brand-top .ex { color:#ffffff; }
+.theme-brass:not(.has-greet) .brand-line { background:linear-gradient(90deg,#ffffff 0%,rgba(255,255,255,0.2) 100%); }
+.theme-brass:not(.has-greet) .brand-sub { background-image:none; -webkit-text-fill-color:#ffffff; color:#ffffff; text-shadow:0 1px 3px rgba(20,30,45,0.5); }
+.theme-brass:not(.has-greet) #wTemp, .theme-brass:not(.has-greet) .clock-time { color:#ffffff; text-shadow:0 1px 3px rgba(20,30,45,0.55); }
+.theme-brass:not(.has-greet) .clock-s { color:rgba(255,255,255,0.82); }
+.theme-brass .hlab { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#d3dae3 0%,#9aa5b2 45%,#566170 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(40,55,75,0.25); text-shadow:0 1px 2px rgba(20,30,45,0.5); }
+.theme-brass .hcell.buy { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#5de0a8 0%,#19b97d 45%,#0b7a52 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(11,122,82,0.30); text-shadow:0 1px 2px rgba(0,60,40,0.55); }
+.theme-brass .hcell.sell { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#ff8a9a 0%,#e24662 45%,#9c1530 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(156,21,48,0.30); text-shadow:0 1px 2px rgba(70,0,20,0.55); }
+.theme-brass .hcell.card { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#b4bec9 0%,#707b89 42%,#39414c 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(30,38,50,0.35); text-shadow:0 1px 2px rgba(10,15,25,0.6); }
+.theme-brass .hcell.card svg { stroke:#ffffff; }
+.theme-brass .cap { background:#ffffff; border:1px solid #dfe3e8; box-shadow:0 2px 6px rgba(40,55,75,0.08); }
+.theme-brass .row:nth-child(even) .cap { background:#f7f8fa; }
+.theme-brass .cap::before, .theme-brass .cap::after, .theme-brass .cardbox::after, .theme-brass .cur-emblem, .theme-brass .flag-blue { display:none; }
+.theme-brass .cur-name, .theme-brass .cur-code { color:#4a5563; text-shadow:0 1px 0 rgba(255,255,255,0.8); }
+.theme-brass .nb { border-radius:12px; color:#ffffff; text-shadow:0 1px 3px rgba(20,30,45,0.55); }
+.theme-brass .nb.buy { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#5de0a8 0%,#19b97d 45%,#0b7a52 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.75), inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 8px rgba(11,122,82,0.28); }
+.theme-brass .nb.sell { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#ff8a9a 0%,#e24662 45%,#9c1530 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.75), inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 8px rgba(156,21,48,0.28); }
+.theme-brass .cardbox { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#b4bec9 0%,#707b89 42%,#39414c 100%); border:1px solid rgba(255,255,255,0.75); color:#ffffff; text-shadow:0 1px 3px rgba(10,15,25,0.6); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(30,38,50,0.35); }
+
+/* ---------- TEMA CUPRU pe fond alb: ca la crom, dar in cupru; Cumparam verde, Vindem rosu, Vanzare card cupru inchis ---------- */
+html.theme-copper, .theme-copper body { background:#ffffff; }
+.theme-copper .shell { background:linear-gradient(180deg,#ffffff 0%,#f6efe9 100%); }
+.theme-copper:not(.has-greet) .header { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#f0bf9c 0%,#c9794a 45%,#7f4623 100%); border:1px solid #f4e1d3; box-shadow:inset 0 1px 0 rgba(255,255,255,0.8), 0 8px 20px rgba(110,60,30,0.30); }
+.theme-copper:not(.has-greet) .brand-top { color:#ffffff; -webkit-text-stroke:0; text-shadow:0 1px 3px rgba(60,28,10,0.55); }
+.theme-copper:not(.has-greet) .brand-top .ex { color:#ffffff; }
+.theme-copper:not(.has-greet) .brand-line { background:linear-gradient(90deg,#ffffff 0%,rgba(255,255,255,0.2) 100%); }
+.theme-copper:not(.has-greet) .brand-sub { background-image:none; -webkit-text-fill-color:#ffffff; color:#ffffff; text-shadow:0 1px 3px rgba(60,28,10,0.5); }
+.theme-copper:not(.has-greet) #wTemp, .theme-copper:not(.has-greet) .clock-time { color:#ffffff; text-shadow:0 1px 3px rgba(60,28,10,0.55); }
+.theme-copper:not(.has-greet) .clock-s { color:rgba(255,255,255,0.82); }
+.theme-copper .hlab { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#f0bf9c 0%,#c9794a 45%,#7f4623 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(110,60,30,0.25); text-shadow:0 1px 2px rgba(60,28,10,0.5); }
+.theme-copper .hcell.buy { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#5de0a8 0%,#19b97d 45%,#0b7a52 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(11,122,82,0.30); text-shadow:0 1px 2px rgba(0,60,40,0.55); }
+.theme-copper .hcell.sell { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#ff8a9a 0%,#e24662 45%,#9c1530 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(156,21,48,0.30); text-shadow:0 1px 2px rgba(70,0,20,0.55); }
+.theme-copper .hcell.card { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#d49467 0%,#8d5128 42%,#4a2610 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(70,35,15,0.35); text-shadow:0 1px 2px rgba(40,15,5,0.6); }
+.theme-copper .hcell.card svg { stroke:#ffffff; }
+.theme-copper .cap { background:#ffffff; border:1px solid #ead9cc; box-shadow:0 2px 6px rgba(110,60,30,0.08); }
+.theme-copper .row:nth-child(even) .cap { background:#fbf6f2; }
+.theme-copper .cap::before, .theme-copper .cap::after, .theme-copper .cardbox::after, .theme-copper .cur-emblem, .theme-copper .flag-blue { display:none; }
+.theme-copper .cur-name, .theme-copper .cur-code { color:#7a4a2a; text-shadow:0 1px 0 rgba(255,255,255,0.8); }
+.theme-copper .nb { border-radius:12px; color:#ffffff; text-shadow:0 1px 3px rgba(60,28,10,0.55); }
+.theme-copper .nb.buy { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#5de0a8 0%,#19b97d 45%,#0b7a52 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.75), inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 8px rgba(11,122,82,0.28); }
+.theme-copper .nb.sell { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#ff8a9a 0%,#e24662 45%,#9c1530 100%); box-shadow:inset 0 0 0 1px rgba(255,255,255,0.75), inset 0 1px 0 rgba(255,255,255,0.6), 0 3px 8px rgba(156,21,48,0.28); }
+.theme-copper .cardbox { background:linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.10) 46%,rgba(0,0,0,0.10) 52%,rgba(255,255,255,0.16) 100%), linear-gradient(135deg,#d49467 0%,#8d5128 42%,#4a2610 100%); border:1px solid rgba(255,255,255,0.75); color:#ffffff; text-shadow:0 1px 3px rgba(40,15,5,0.6); box-shadow:inset 0 1px 0 rgba(255,255,255,0.65), 0 3px 8px rgba(70,35,15,0.35); }
+
+/* ---------- TEMA LIQUID GLASS - DIAMANT (alba): verde la Cumparam -> rosu la Vindem, trecere lina; cardul ramane auriu ---------- */
+html.theme-glass, .theme-glass body { background:#eef4f8; }
+.theme-glass .shell { background:radial-gradient(circle at 12% 20%,rgba(80,210,160,0.22) 0,rgba(80,210,160,0) 40%), radial-gradient(circle at 88% 30%,rgba(255,120,150,0.20) 0,rgba(255,120,150,0) 40%), radial-gradient(circle at 50% 88%,rgba(150,190,255,0.24) 0,rgba(150,190,255,0) 46%), linear-gradient(180deg,#f9fcfe 0%,#eaf2f7 100%); }
+.theme-glass:not(.has-greet) .header { background:linear-gradient(180deg,rgba(255,255,255,0.88) 0%,rgba(236,247,251,0.72) 100%); border:1px solid rgba(255,255,255,0.95); box-shadow:inset 0 1px 0 #ffffff, 0 8px 24px rgba(30,70,110,0.13); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+.theme-glass .hlab { background:linear-gradient(180deg,rgba(255,255,255,0.9) 0%,rgba(232,245,250,0.72) 100%); color:#1b3a4b; border:1px solid rgba(255,255,255,0.95); box-shadow:inset 0 1px 0 #ffffff, 0 3px 10px rgba(30,70,110,0.10); text-shadow:none; }
+.theme-glass .hcell.buy { background:linear-gradient(180deg,rgba(255,255,255,0.40) 0%,rgba(255,255,255,0) 55%), linear-gradient(90deg,#0b8f60 0%,#19b97d 55%,#7fd9bf 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.85); box-shadow:inset 0 1px 0 rgba(255,255,255,0.85), 0 3px 10px rgba(11,143,96,0.22); text-shadow:0 1px 2px rgba(0,60,40,0.4); }
+.theme-glass .hcell.sell { background:linear-gradient(180deg,rgba(255,255,255,0.40) 0%,rgba(255,255,255,0) 55%), linear-gradient(90deg,#f4a6b3 0%,#e24662 45%,#b01c3a 100%); color:#ffffff; border:1px solid rgba(255,255,255,0.85); box-shadow:inset 0 1px 0 rgba(255,255,255,0.85), 0 3px 10px rgba(176,28,58,0.22); text-shadow:0 1px 2px rgba(70,0,20,0.4); }
+.theme-glass .cap { border:1px solid rgba(255,255,255,0.78);
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.16) 36%,rgba(255,255,255,0) 50%,rgba(0,30,40,0.10) 100%),
+    linear-gradient(110deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.30) 12%,rgba(255,255,255,0) 26%,rgba(255,255,255,0.18) 48%,rgba(255,255,255,0) 63%,rgba(255,255,255,0.26) 84%,rgba(255,255,255,0) 100%),
+    linear-gradient(90deg,rgba(255,255,255,0.72) 0%,rgba(240,250,246,0.70) 14%,rgba(160,226,200,0.82) 22%,rgba(32,176,125,0.92) 31%,rgba(11,143,96,0.95) 40%,rgba(18,166,128,0.92) 49%,rgba(96,200,190,0.90) 54%,rgba(220,214,226,0.90) 59%,rgba(244,150,170,0.92) 64%,rgba(226,70,98,0.95) 71%,rgba(207,42,71,0.96) 82%,rgba(165,24,52,0.97) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -2px 6px rgba(0,50,70,0.12), 0 6px 16px rgba(20,70,100,0.16); }
+.theme-glass .cap::before, .theme-glass .cur-emblem, .theme-glass .flag-blue { display:none; }
+.theme-glass .cur-name, .theme-glass .cur-code { color:#1b3a4b; text-shadow:0 1px 0 rgba(255,255,255,0.75); }
+.theme-glass .nb { color:#ffffff; text-shadow:0 1px 3px rgba(0,40,40,0.45); }
+.theme-glass .hcell.card { background:linear-gradient(180deg,rgba(255,206,96,0.9) 0%,rgba(150,100,12,0.9) 100%); border-color:rgba(255,255,255,0.6); color:#fff8e1; }
+.theme-glass .cardbox { color:#fff8e1; text-shadow:0 2px 4px rgba(0,0,0,0.45); background:linear-gradient(180deg,rgba(255,255,255,0.42) 0%,rgba(255,255,255,0.06) 46%,rgba(255,255,255,0) 52%), linear-gradient(135deg,rgba(255,208,100,0.9) 0%,rgba(184,126,16,0.88) 100%); border:1px solid rgba(255,255,255,0.7); box-shadow:inset 0 2px 0 rgba(255,255,255,0.95), inset 1px 0 0 rgba(255,255,255,0.4), inset 0 -3px 7px rgba(90,50,0,0.45), 0 0.4vh 0.5vh -0.1vh rgba(60,30,0,0.55), 0 1.1vh 2.2vh -0.3vh rgba(150,100,10,0.55); }
+@media (max-aspect-ratio: 1/1) {
+  .theme-glass .cap { background:
+    linear-gradient(180deg,rgba(255,255,255,0.55) 0%,rgba(255,255,255,0.16) 36%,rgba(255,255,255,0) 50%,rgba(0,30,40,0.10) 100%),
+    linear-gradient(110deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.30) 12%,rgba(255,255,255,0) 26%,rgba(255,255,255,0.18) 48%,rgba(255,255,255,0) 63%,rgba(255,255,255,0.26) 84%,rgba(255,255,255,0) 100%),
+    linear-gradient(90deg,rgba(255,255,255,0.72) 0%,rgba(240,250,246,0.70) 34%,rgba(160,226,200,0.82) 41%,rgba(32,176,125,0.92) 47%,rgba(11,143,96,0.95) 56%,rgba(18,166,128,0.92) 64%,rgba(96,200,190,0.90) 68%,rgba(220,214,226,0.90) 72%,rgba(244,150,170,0.92) 76%,rgba(226,70,98,0.95) 82%,rgba(207,42,71,0.96) 92%,rgba(165,24,52,0.97) 100%); }
+}
+
+/* ---------- MOD USOR (TV slab): se alege din Admin -> Performanta; opreste miscarile secundare cat timp ruleaza sarbatoarea ---------- */
+.lite .flag-box, .lite .flag-box::after { animation:none !important; }
+.lite .brand-line, .lite .hdr-cube-track { animation:none !important; }
+.lite .brand-line { transform:none; opacity:1; }
+.lite.has-greet .cur-emblem { display:none; }
+.lite .fx-wrap { border-radius:0; }
+.lite .bunny svg { filter:none; }
+.lite .greet-anim { animation-name:hGreetLite; }
+@keyframes hGreetLite { 0%,38% { opacity:0; } 42%,86% { opacity:1; } 90%,100% { opacity:0; } }
+.lite .lseg, .med .lseg { animation:none !important; transform:none; }
+.lite .land, .med .land { opacity:0; animation:landFade var(--greet-cycle) ease-in-out infinite; }
+@keyframes landFade { 0%,38% { opacity:0; } 42%,86% { opacity:1; } 90%,100% { opacity:0; } }
+/* MEDIU: pastreaza vantul in steaguri (flutura), opreste doar dungile care se misca; mai putine particule si tranzitii mai simple in sarbatori */
+.med .flag-box::after { animation:none !important; }
+.med .fx-wrap { border-radius:0; }
+.med .bunny svg { filter:none; }
+.med.has-greet .cur-emblem { display:none; }
+.med .greet-anim { animation-name:hGreetLite; }
+
+/* ---------- SARBATORI (apar singure dupa data si alterneaza cu titlul) ---------- */
+.header { position:relative; transition:background 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease; }
+.brand-box { grid-area:1/1; z-index:2; } .weather-row { grid-area:1/2; z-index:2; } .clock-wrap { grid-area:1/3; z-index:2; }
+.greet-fit { grid-area:1/1; justify-self:start; align-self:center; width:max-content; white-space:nowrap; transform-origin:0 50%; min-width:0; z-index:2; pointer-events:none; }
+.has-greet .brand-box { animation:hBrand var(--greet-cycle) ease-in-out infinite; }
+.greet-anim { display:flex; align-items:center; gap:1.5vh; opacity:0; animation:hGreet var(--greet-cycle) ease-in-out infinite; will-change:transform, opacity; }
+@keyframes hBrand { 0%,30% { opacity:1; } 34%,94% { opacity:0; } 100% { opacity:1; } }
+@keyframes hGreet { 0%,38% { opacity:0; transform:translateY(8%); } 42%,86% { opacity:1; transform:translateY(0); } 90%,100% { opacity:0; transform:translateY(-8%); } }
+.fx-wrap { position:absolute; top:0; right:0; bottom:0; left:0; border-radius:14px; overflow:hidden; pointer-events:none; z-index:4; }
+
+/* text mesaj */
+.greet-copy { display:flex; flex-direction:column; justify-content:center; }
+.greet-l1 { font-family:var(--f-num); font-size:5.8vh; letter-spacing:0.15em; line-height:1; color:var(--gc,#8f1d24); -webkit-text-stroke:0.015em currentColor; }
+.greet-div { height:0.26vh; margin:0.35vh 0; border-radius:2px; background:linear-gradient(90deg,#d4a72c 0%,rgba(212,167,44,0.15) 100%); }
+.greet-l2 { font-size:2.6vh; letter-spacing:0.36em; font-weight:700; line-height:1; color:#9c700c; }
+.greet-big .greet-l1 { font-size:4.6vh; letter-spacing:0.12em; }
+.greet-big .greet-l2 { font-family:var(--f-num); font-size:5.2vh; letter-spacing:0.14em; color:#fcd116; margin-top:0.2vh; }
+
+/* embleme */
+.lux-emblem { position:relative; width:8.8vh; height:8.8vh; flex-shrink:0; overflow:hidden; border-radius:14px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(145deg,rgba(255,252,242,0.95) 0%,rgba(248,236,204,0.85) 100%); border:1px solid rgba(212,167,44,0.55);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,0.95), 0 4px 12px rgba(138,98,8,0.16); }
+.lux-emblem svg { width:92%; height:92%; display:block; }
+.lux-emblem.dark { background:linear-gradient(145deg,#0f1f55 0%,#1b2f78 100%); border-color:rgba(244,199,90,0.75); box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 12px rgba(0,0,40,0.4); }
+.lux-emblem.flagtile { background:rgba(255,255,255,0.16); border-color:rgba(255,255,255,0.6); }
+.lux-emblem .yr { font-family:var(--f-num); font-size:3.8vh; letter-spacing:0.06em; color:#f4c75a; line-height:1; }
+.lux-emblem::after { content:""; position:absolute; top:-20%; left:0; width:75%; height:140%; pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.7) 50%,rgba(255,255,255,0) 100%);
+  transform:translateX(-220%) skewX(-22deg); animation:goldSheen 5.5s ease-in-out infinite; }
+@keyframes goldSheen { 0%,55% { transform:translateX(-220%) skewX(-22deg); } 85%,100% { transform:translateX(260%) skewX(-22deg); } }
+.still .lux-emblem::after { animation:none; }
+.hang { position:relative; width:7vh; height:11vh; margin-top:-0.8vh; flex-shrink:0; transform-origin:50% 0; animation:hSwing 2.4s ease-in-out infinite alternate; }
+.hang svg, .tulip svg { width:100%; height:100%; display:block; }
+@keyframes hSwing { from { transform:rotate(-9deg); } to { transform:rotate(9deg); } }
+.tulip { width:8.8vh; height:10.8vh; flex-shrink:0; transform-origin:50% 100%; animation:hSway 2.8s ease-in-out infinite alternate; }
+@keyframes hSway { from { transform:rotate(-5deg); } to { transform:rotate(5deg); } }
+
+/* sania si iepurasul traverseaza tot antetul */
+.sleigh { position:absolute; left:0; top:50%; margin-top:-5vh; height:10vh; width:22vh; will-change:transform; transform:translate3d(-30vh,0,0); animation:crossRun var(--greet-cycle) linear infinite; }
+.sleigh svg { width:100%; height:100%; display:block; animation:sleighBob 0.6s ease-in-out infinite alternate; }
+@keyframes sleighBob { from { transform:translateY(0); } to { transform:translateY(-5%); } }
+.bunny { position:absolute; left:0; top:50%; margin-top:-4.6vh; height:9.2vh; width:12.6vh; will-change:transform; transform:translate3d(-24vh,0,0); animation:crossRun var(--greet-cycle) linear infinite; }
+.bunny svg { width:100%; height:100%; display:block; filter:drop-shadow(0 3px 6px rgba(40,28,15,0.28)); animation:bunnyHop 0.65s ease-in-out infinite; transform-origin:50% 90%; }
+@keyframes bunnyHop { 0%,100% { transform:translateY(6%) rotate(3deg) scale(1.05,0.95); } 50% { transform:translateY(-18%) rotate(-7deg) scale(0.96,1.05); } }
+@keyframes crossRun { 0%,38% { transform:translate3d(-30vh,0,0); } 90%,100% { transform:translate3d(102vw,0,0); } }
+.still .sleigh, .still .sleigh svg, .still .bunny, .still .bunny svg { animation:none; }
+
+/* artificii pe tot antetul */
+.fwb { position:absolute; width:11vh; height:11vh; margin-left:-5.5vh; opacity:0; transform:scale(0.15); will-change:transform, opacity; animation:fwBurst var(--greet-cycle) linear infinite; }
+.fwb svg { width:100%; height:100%; display:block; }
+@keyframes fwBurst { 0% { transform:scale(0.15); opacity:0; } 2% { opacity:1; } 8% { opacity:1; } 14%,100% { transform:scale(1.15); opacity:0; } }
+
+/* fulgi / petale care cad */
+.ptc { position:absolute; top:0; opacity:0; will-change:transform, opacity; animation-timing-function:linear; animation-iteration-count:infinite; }
+.ptc svg { width:100%; height:100%; display:block; }
+.pA { animation-name:ptcA; } .pB { animation-name:ptcB; } .pC { animation-name:ptcC; }
+@keyframes ptcA { 0% { transform:translate3d(0,-4vh,0) rotate(0deg); opacity:0; } 8% { opacity:0.95; } 92% { opacity:0.95; } 100% { transform:translate3d(-3vh,13vh,0) rotate(200deg); opacity:0; } }
+@keyframes ptcB { 0% { transform:translate3d(0,-4vh,0) rotate(0deg); opacity:0; } 8% { opacity:0.95; } 92% { opacity:0.95; } 100% { transform:translate3d(3vh,13vh,0) rotate(-180deg); opacity:0; } }
+@keyframes ptcC { 0% { transform:translate3d(0,-4vh,0) rotate(0deg); opacity:0; } 8% { opacity:0.95; } 92% { opacity:0.95; } 100% { transform:translate3d(0.6vh,13vh,0) rotate(120deg); opacity:0; } }
+.still .ptc { animation:none; }
+
+/* teme de antet */
+.ro-day .header { background:transparent; border-color:rgba(255,255,255,0.7); }
+.flag-layer { position:absolute; top:0; right:0; bottom:0; left:0; z-index:0; border-radius:14px; overflow:hidden; pointer-events:none; }
+.flag-wave { position:absolute; top:-8%; bottom:-8%; left:0; right:0; transform-origin:0 50%; will-change:transform;
+  background:linear-gradient(90deg,#002b7f 0%,#002b7f 33.33%,#fcd116 33.33%,#fcd116 66.66%,#ce1126 66.66%,#ce1126 100%);
+  animation:flagFlutter 3.6s ease-in-out infinite alternate; }
+.flag-wave::before, .flag-wave::after { content:""; position:absolute; top:0; bottom:0; width:200%; will-change:transform; }
+.flag-wave::after { left:0; background:repeating-linear-gradient(90deg,rgba(255,255,255,0.20) 0vh,rgba(0,0,0,0.20) 22vh,rgba(255,255,255,0.20) 44vh); animation:flagWind 4.6s ease-in-out infinite alternate; }
+.flag-wave::before { left:-100%; background:repeating-linear-gradient(90deg,rgba(255,255,255,0.10) 0vh,rgba(0,0,0,0.12) 36vh,rgba(255,255,255,0.10) 72vh); animation:flagWind2 6.4s ease-in-out infinite alternate; }
+.flag-layer::after { content:""; position:absolute; top:0; right:0; bottom:0; left:0; pointer-events:none; background:linear-gradient(180deg,rgba(255,255,255,0.22) 0%,rgba(255,255,255,0) 42%,rgba(0,0,0,0.16) 100%); }
+@keyframes flagFlutter { from { transform:skewY(0.15deg) scaleX(1); } to { transform:skewY(-0.3deg) scaleX(1.01); } }
+@keyframes flagWind { from { transform:translate3d(0,0,0); } to { transform:translate3d(-44vh,0,0); } }
+@keyframes flagWind2 { from { transform:translate3d(0,0,0); } to { transform:translate3d(72vh,0,0); } }
+.still .flag-wave, .still .flag-wave::before, .still .flag-wave::after { animation:none; }
+.ro-day .brand-top { color:#ffffff; text-shadow:0 0.3vh 0.5vh rgba(0,10,50,0.45); }
+.ro-day .brand-top .ex { color:#fcd116; }
+.ro-day .clock-time { color:#ffffff; text-shadow:0 0.3vh 0.5vh rgba(60,0,10,0.4); }
+.ro-day .clock-s { color:#ffd9dc; }
+.ro-day #wTemp { color:#0f1e4a; }
+.ny-day .header { background:radial-gradient(circle at 20% 0%,rgba(120,140,255,0.28) 0%,rgba(120,140,255,0) 50%), linear-gradient(135deg,#0a1433 0%,#14245a 55%,#0d1a44 100%); border-color:rgba(244,199,90,0.6); box-shadow:inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 28px rgba(10,20,60,0.35); }
+.ny-day .brand-top { color:#ffffff; text-shadow:0 0.3vh 0.5vh rgba(0,0,30,0.5); }
+.ny-day .brand-top .ex { color:#f4c75a; }
+.ny-day .clock-time { color:#ffffff; } .ny-day .clock-s { color:#9fb0e0; } .ny-day #wTemp { color:#ffffff; }
+.ny-day .greet-l2 { color:#e2bb55; }
+.xmas-day .header { background:radial-gradient(circle at 10% 30%,rgba(200,40,60,0.09) 0%,rgba(200,40,60,0) 46%), radial-gradient(circle at 92% 70%,rgba(40,140,90,0.10) 0%,rgba(40,140,90,0) 46%), linear-gradient(135deg,rgba(255,255,255,0.97) 0%,rgba(236,246,255,0.94) 100%); border-color:rgba(200,60,70,0.4); }
+.spring-red .header { border:0.9vh solid transparent;
+  background:radial-gradient(circle at 14% 50%,rgba(214,48,72,0.10) 0%,rgba(214,48,72,0) 48%) padding-box, linear-gradient(135deg,rgba(255,255,255,0.98) 0%,rgba(255,244,246,0.95) 100%) padding-box, repeating-linear-gradient(45deg,#d63048 0,#d63048 0.7vh,#ffffff 0.7vh,#ffffff 1.4vh) border-box;
+  box-shadow:inset 0 0 0 1px rgba(160,31,51,0.35), 0 10px 28px rgba(160,31,51,0.22); }
+.knot { position:absolute; top:-0.3vh; left:60%; width:8vh; height:4.4vh; margin-left:-4vh; transform-origin:50% 20%; animation:knotSway 3s ease-in-out infinite alternate; will-change:transform; }
+.knot svg { width:100%; height:100%; display:block; }
+@keyframes knotSway { from { transform:rotate(-2.5deg); } to { transform:rotate(2.5deg); } }
+.knot.k1 { left:40%; } .knot.k2 { animation-delay:-1.5s; }
+.still .knot { animation:none; }
+.spring-pink .header { background:radial-gradient(circle at 14% 50%,rgba(240,98,146,0.16) 0%,rgba(240,98,146,0) 50%), radial-gradient(circle at 90% 20%,rgba(248,187,208,0.30) 0%,rgba(248,187,208,0) 46%), linear-gradient(135deg,rgba(255,255,255,0.97) 0%,rgba(255,240,246,0.94) 100%); border-color:rgba(240,98,146,0.45); }
+.easter-day .header { background:radial-gradient(circle at 14% 50%,rgba(212,167,44,0.16) 0%,rgba(212,167,44,0) 48%), radial-gradient(circle at 26% 10%,rgba(168,32,44,0.08) 0%,rgba(168,32,44,0) 42%), linear-gradient(135deg,rgba(255,253,247,0.98) 0%,rgba(244,246,255,0.94) 100%); border-color:rgba(212,167,44,0.65); box-shadow:inset 0 2px 0 rgba(255,255,255,1), inset 0 -2px 8px rgba(212,167,44,0.18), 0 10px 28px rgba(120,82,16,0.16); }
+.easter-day .header::before { content:""; position:absolute; top:0; left:0; right:0; height:2px; pointer-events:none; background:linear-gradient(90deg,rgba(212,167,44,0.1) 0%,rgba(212,167,44,0.85) 22%,rgba(168,32,44,0.45) 42%,rgba(212,167,44,0.1) 70%); }
+
+.gh { position:absolute; bottom:-0.4vh; opacity:0; transform:scaleY(0.04); transform-origin:50% 100%; will-change:transform, opacity; animation:ghGrow 9s ease-out infinite; }
+.gh svg { width:100%; height:100%; display:block; transform-origin:50% 100%; animation:ghSway 2.6s ease-in-out infinite alternate; }
+@keyframes ghGrow { 0% { transform:scaleY(0.04); opacity:0; } 6% { opacity:1; } 34% { transform:scaleY(1); opacity:1; } 86% { transform:scaleY(1); opacity:1; } 100% { transform:scaleY(1); opacity:0; } }
+@keyframes ghSway { from { transform:rotate(-3deg); } to { transform:rotate(3deg); } }
+.still .gh, .still .gh svg { animation:none; opacity:1; transform:none; }
+
+/* Valentine's Day: stil elegant (ivoriu + auriu + inimi translucide) */
+.valentine-day .header { background:radial-gradient(circle at 10% 40%,rgba(190,40,70,0.10) 0%,rgba(190,40,70,0) 46%), radial-gradient(circle at 92% 15%,rgba(255,170,190,0.30) 0%,rgba(255,170,190,0) 44%), linear-gradient(135deg,#fffaf7 0%,#fff0f3 100%); border-color:rgba(176,52,82,0.38);
+  box-shadow:inset 0 0 0 0.35vh rgba(255,255,255,0.95), inset 0 0 0 0.5vh rgba(212,167,44,0.45), 0 10px 28px rgba(140,30,60,0.18); }
+.valentine-day .header::before { content:""; position:absolute; top:0; left:6%; right:6%; height:2px; pointer-events:none; background:linear-gradient(90deg,rgba(212,167,44,0) 0%,rgba(212,167,44,0.9) 20%,rgba(190,40,70,0.7) 50%,rgba(212,167,44,0.9) 80%,rgba(212,167,44,0) 100%); }
+.hb svg { animation:heartBeat 1.8s ease-in-out infinite; transform-origin:50% 55%; }
+@keyframes heartBeat { 0%,50%,100% { transform:scale(1); } 12% { transform:scale(1.09); } 24% { transform:scale(1); } 36% { transform:scale(1.06); } }
+.still .hb svg { animation:none; }
+.pD { animation-name:htA; } .pE { animation-name:htB; } .pF { animation-name:htC; }
+@keyframes htA { 0% { transform:translate3d(0,13vh,0) scale(0.7); opacity:0; } 14% { opacity:0.85; } 80% { opacity:0.85; } 100% { transform:translate3d(-2.5vh,-5vh,0) scale(1.1); opacity:0; } }
+@keyframes htB { 0% { transform:translate3d(0,13vh,0) scale(0.7); opacity:0; } 14% { opacity:0.85; } 80% { opacity:0.85; } 100% { transform:translate3d(2.5vh,-5vh,0) scale(1.1); opacity:0; } }
+@keyframes htC { 0% { transform:translate3d(0,13vh,0) scale(0.7); opacity:0; } 14% { opacity:0.85; } 80% { opacity:0.85; } 100% { transform:translate3d(0.8vh,-5vh,0) scale(1.1); opacity:0; } }
+
+/* relief: munti (Craciun) / dealuri (Paste) care apar odata cu sania / iepurasul, in spatele textului */
+.land { position:absolute; left:0; right:0; bottom:0; height:8vh; z-index:1; pointer-events:none; border-radius:0 0 14px 14px; overflow:hidden; }
+.lseg { position:absolute; top:0; height:100%; will-change:transform; transform:translateY(105%); animation-duration:var(--greet-cycle); animation-timing-function:ease-out; animation-iteration-count:infinite; }
+.lseg svg { width:100%; height:100%; display:block; }
+.still .lseg { animation:none; transform:none; }
+.bed { position:absolute; top:0; right:0; bottom:0; left:0; z-index:1; pointer-events:none; overflow:hidden; border-radius:14px; }
+@media (max-aspect-ratio: 1/1) { .land { height:6vh; } }
+
+/* Cupidon (langa titlu) trage cu arcul intr-o inima (langa ceas); sageata trece prin vreme */
+.cupid { position:absolute; left:35%; width:50%; top:0; bottom:0; }
+.cpCupid { position:absolute; left:0; top:50%; margin-top:-4.6vh; width:10.8vh; height:9.2vh; }
+.cpCupid svg, .cpArrow svg, .cpHeart svg { width:100%; height:100%; display:block; overflow:visible; }
+.cpArrow { position:absolute; left:6.05vh; top:50%; margin-top:-0.92vh; width:7vh; height:1.3vh; opacity:0; animation:cArrowT 4.6s ease-in-out infinite; will-change:transform, opacity; }
+.cpHeart { position:absolute; right:0; top:50%; margin-top:-4.2vh; width:8.4vh; height:8.4vh; animation:cHeartT 4.6s ease-in-out infinite; }
+.cWing { transform-origin:34px 42px; animation:cFlap 0.45s ease-in-out infinite alternate; }
+.cBob { animation:cBob 1.2s ease-in-out infinite alternate; }
+.cPull { animation:cPull 4.6s linear infinite; }
+.cStraight { animation:cStraight 4.6s linear infinite; }
+.cS1 { animation:cSpk1 4.6s ease-out infinite; } .cS2 { animation:cSpk2 4.6s ease-out infinite; } .cS3 { animation:cSpk3 4.6s ease-out infinite; } .cS4 { animation:cSpk4 4.6s ease-out infinite; }
+.cMini { animation:cMini 4.6s ease-out infinite; }
+@keyframes cFlap { from { transform:scaleY(1); } to { transform:scaleY(0.72); } }
+@keyframes cBob { from { transform:translateY(0); } to { transform:translateY(-2.5px); } }
+@keyframes cPull { 0% { opacity:0; } 5%,33% { opacity:1; } 34%,100% { opacity:0; } }
+@keyframes cStraight { 0%,4% { opacity:1; } 5%,33% { opacity:0; } 34%,100% { opacity:1; } }
+@keyframes cHeartT { 0%,49% { transform:scale(1); } 53% { transform:scale(1.2); } 59% { transform:scale(0.95); } 65% { transform:scale(1.08); } 72%,100% { transform:scale(1); } }
+@keyframes cSpk1 { 0%,50% { opacity:0; transform:translate(0,0); } 54% { opacity:1; } 70%,100% { opacity:0; transform:translate(-16px,-14px); } }
+@keyframes cSpk2 { 0%,50% { opacity:0; transform:translate(0,0); } 54% { opacity:1; } 70%,100% { opacity:0; transform:translate(16px,-14px); } }
+@keyframes cSpk3 { 0%,50% { opacity:0; transform:translate(0,0); } 54% { opacity:1; } 70%,100% { opacity:0; transform:translate(-16px,14px); } }
+@keyframes cSpk4 { 0%,50% { opacity:0; transform:translate(0,0); } 54% { opacity:1; } 70%,100% { opacity:0; transform:translate(16px,14px); } }
+@keyframes cMini { 0%,52% { opacity:0; transform:translateY(0); } 58% { opacity:1; } 82%,100% { opacity:0; transform:translateY(-22px); } }
+.still .cpArrow, .still .cpHeart, .still .cWing, .still .cBob, .still .cPull, .still .cStraight, .still .cS1, .still .cS2, .still .cS3, .still .cS4, .still .cMini { animation:none; }
+@media (max-aspect-ratio: 1/1) { .cupid { left:33%; width:52%; } }
+
+/* selector sarbatoare in admin */
+.adm-setting-row { display:flex; align-items:center; justify-content:space-between; gap:1vw; margin:1.4vh 0 0; padding-top:1.3vh; border-top:2px solid #334155; }
+.adm-setting-lbl { font-size:1.8vh; font-weight:700; color:#f8fafc; }
+.adm-select { background:#1e293b; border:2px solid #475569; border-radius:8px; font-family:var(--f-body); font-size:2vh; font-weight:bold; color:#f8fafc; padding:0.7vh 1vw; width:24vw; cursor:pointer; }
+.adm-select:focus { border-color:#eab308; outline:none; }
+@media (max-aspect-ratio: 1/1) {
+  .lux-emblem { width:7.6vw; height:7.6vw; border-radius:2vw; } .lux-emblem .yr { font-size:3.2vw; }
+  .greet-l1 { font-size:4.4vw; } .greet-l2 { font-size:2vw; } .greet-big .greet-l1 { font-size:3.6vw; } .greet-big .greet-l2 { font-size:4.2vw; }
+  .hang { width:5.6vw; height:9vh; } .tulip { width:7vw; height:8.6vh; }
+  .sleigh { height:8vh; width:17.6vh; margin-top:-4vh; } .bunny { height:7.4vh; width:10.2vh; margin-top:-3.7vh; } .fwb { width:8vh; height:8vh; margin-left:-4vh; }
+  .adm-setting-lbl { font-size:3vw; } #admGold14, #admGold18 { width:26vw !important; } .adm-select { font-size:3.4vw; width:46vw; padding:1.4vw; }
+}
+
+/* CIFRE CUMPARAM / VINDEM mai desfacute, doar pe peisaj; cardul ramane neschimbat */
+@media (min-aspect-ratio: 1/1) { .nb { letter-spacing:0.5em; padding-left:0.5em; } }
+
+/* ---------- ADMIN ---------- */
+.admin-btn { position:fixed; bottom:1.8vh; right:1.8vw; z-index:500; width:3.8vh; height:3.8vh; border-radius:50%; background:transparent; border:1px solid rgba(30,41,59,0.08); color:rgba(30,41,59,0.12); font-family:var(--f-num); font-size:2vh; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.overlay { display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(11,19,41,0.97); z-index:2000; align-items:center; justify-content:center; }
+.overlay.show { display:flex; }
+.pin-box { background:#1e293b; border:2px solid #334155; border-radius:24px; padding:4vh 3vw; text-align:center; width:26vw; box-shadow:0 15px 40px rgba(0,0,0,0.5); }
+.pin-title { font-family:var(--f-num); font-size:3.5vh; letter-spacing:0.2em; color:#eab308; margin-bottom:0.5vh; }
+.pin-sub { font-size:1.4vh; color:#94a3b8; letter-spacing:0.15em; margin-bottom:3vh; }
+.pin-dots { display:flex; justify-content:center; gap:1.5vw; margin-bottom:3vh; }
+.pin-dot { width:1.8vw; height:1.8vw; border-radius:50%; border:2px solid #475569; transition:all 0.2s; }
+.pin-dot.on { background:#eab308; border-color:#eab308; box-shadow:0 0 1.5vw rgba(234,179,8,0.4); }
+.pin-keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:0.8vw; }
+.pin-key { padding:1.8vh 0; background:#0f172a; border:1px solid #334155; border-radius:12px; color:#f8fafc; font-family:var(--f-num); font-size:3.5vh; cursor:pointer; user-select:none; }
+.pin-key:active { transform:scale(0.94); }
+.pin-key.sm { font-family:var(--f-body); font-size:1.4vh; color:#94a3b8; font-weight:600; }
+.pin-err { font-size:1.4vh; color:#ef4444; margin-top:1.5vh; min-height:1.8vh; font-weight:bold; }
+.admin-box { background:#1e293b; border:2px solid #334155; border-radius:24px; padding:3vh 2.5vw; width:52vw; max-height:90vh; overflow-y:auto; box-shadow:0 15px 50px rgba(0,0,0,0.5); }
+.adm-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:2vh; border-bottom:2px solid #334155; padding-bottom:1.5vh; }
+.adm-title { font-family:var(--f-num); font-size:3.2vh; color:#eab308; }
+.adm-close { background:#0f172a; border:1px solid #475569; color:#f8fafc; width:4vh; height:4vh; border-radius:50%; cursor:pointer; font-size:1.6vh; }
+.adm-cols, .adm-row { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:0.8vw; }
+.adm-cols { margin-bottom:1vh; text-align:center; font-size:1.4vh; font-weight:bold; color:#94a3b8; letter-spacing:0.2em; text-transform:uppercase; }
+.adm-cols div:first-child { text-align:left; }
+.adm-row { align-items:center; margin-bottom:0.8vh; padding:1vh 1vw; background:#0f172a; border-radius:12px; border:1px solid #334155; }
+.adm-row.bad { border-color:#f87171; box-shadow:0 0 0 2px rgba(248,113,113,0.5); }
+.adm-card-preview { text-align:center; font-size:2.2vh; font-weight:bold; color:#d4a72c; }
+.adm-cur { display:flex; align-items:center; gap:0.8vh; font-size:1.8vh; font-weight:700; color:#f8fafc; }
+.af { display:inline-block; position:relative; width:4vh; height:2.5vh; overflow:hidden; border-radius:3px; flex-shrink:0; }
+.adm-input { background:#1e293b; border:2px solid #475569; border-radius:8px; font-family:var(--f-body); font-size:2.2vh; font-weight:bold; color:#f8fafc; padding:0.8vh; text-align:center; width:100%; }
+.adm-input:focus { border-color:#eab308; outline:none; }
+.adm-save { width:100%; margin-top:2vh; padding:1.4vh 0; background:#eab308; border:none; border-radius:12px; color:#0f1e4a; font-family:var(--f-num); font-size:2.6vh; font-weight:bold; letter-spacing:0.15em; cursor:pointer; }
+.adm-save:disabled { opacity:0.4; }
+.adm-msg { text-align:center; font-size:1.4vh; margin-top:1vh; min-height:1.5vh; font-weight:bold; }
+.adm-msg.ok { color:#4ade80; } .adm-msg.err { color:#f87171; }
+
+/* ---------- LINIE DE LUMINA FIXĂ ---------- */
+.cap::after, .cardbox::after { content:""; position:absolute; top:0; right:0; bottom:0; left:0; border-radius:12px; z-index:2; pointer-events:none;
+  background-repeat:no-repeat; background-size:28% 2px, 28% 2px; background-position:0% 0, 100% 100%;
+  background-image:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,0.95),rgba(255,255,255,0)), linear-gradient(90deg,rgba(160,210,255,0),rgba(160,210,255,0.9),rgba(160,210,255,0)); }
+.cardbox { position:relative; }
+
+/* ===== PORTRAIT ===== */
+@media (max-aspect-ratio: 1/1) {
+  .shell { grid-template-rows:9vh auto 1fr; gap:0.9vh; padding:1.2vh 1.5vw; padding-top:calc(1.2vh + env(safe-area-inset-top,0px)); padding-bottom:calc(1.2vh + env(safe-area-inset-bottom,0px)); }
+  .header { padding:0 2.5vw; gap:0; }
+  .brand-top { font-size:4vw; letter-spacing:0.12em; }
+  .brand-line { height:2px; margin:0.5vw 0; }
+  .brand-sub { font-size:2.8vw; letter-spacing:0.4em; }
+  .weather-row { gap:1.5vw; }
+  .w-icon { width:7.5vw; height:7.5vw; }
+  #wTemp { font-size:6vw; }
+  .clock-time { font-size:7.6vw; letter-spacing:0.05em; }
+  .clock-s { font-size:4.2vw; }
+  .offline { font-size:2vw; bottom:-0.5vh; }
+
+  .cols, .row { grid-template-columns:3.7fr 1fr; }
+  .hgroup, .cap { grid-template-columns:1.55fr 1fr 1fr; gap:1.2vw; }
+  .hlab { font-size:2.4vw; font-weight:700; letter-spacing:0.12em; }
+  .hcell { font-size:2.6vw; letter-spacing:0.08em; }
+  .hdr-cube-item { font-size:2.6vw; letter-spacing:0.08em; }
+  .hdr-cube-item svg { width:3vw; height:3vw; }
+
+  .list { gap:0.8vh; }
+  .cur-info { gap:1.4vw; padding-left:calc(13vw + 1.4vw); }
+  .flag-box { width:13vw; }
+  .cur-code { display:block; }
+  .cur-name { font-size:1.75vw; font-weight:600; letter-spacing:0.03em; line-height:1.1; }
+  .lb { display:none; }
+  .nb { margin:1.1vh 0; font-size:6.4vw; letter-spacing:0.03em; padding-left:0.03em; }
+  .nbv { transform-origin:50% 30%; }
+  .cardbox { font-size:5.6vw; letter-spacing:0.04em; }
+  .cur-emblem { left: 36%; right: 34%; }
+  .admin-btn { width:9vw; height:9vw; font-size:4vw; bottom:1vw; right:1vw; }
+  .pin-box { width:88vw; padding:5vw 4vw; border-radius:5vw; }
+  .pin-title { font-size:7vw; }
+  .pin-sub { font-size:2.8vw; margin-bottom:4vw; }
+  .pin-dots { gap:4vw; margin-bottom:4vw; }
+  .pin-dot { width:4.5vw; height:4.5vw; }
+  .pin-keypad { gap:2vw; }
+  .pin-key { padding:3.4vw 0; font-size:8vw; border-radius:2.5vw; }
+  .pin-key.sm { font-size:3.2vw; }
+  .pin-err { font-size:3vw; min-height:4vw; margin-top:3vw; }
+  .admin-box { width:96vw; max-height:94vh; max-height:94dvh; padding:3vw; border-radius:4vw; }
+  .admin-box span[style] { font-size:3vw !important; }
+  .adm-head { margin-bottom:2vw; padding-bottom:2vw; }
+  .adm-title { font-size:5.4vw; }
+  .adm-close { width:8vw; height:8vw; font-size:3.4vw; }
+  .adm-cols, .adm-row { grid-template-columns:1.2fr 1fr 1fr 1fr; gap:1.5vw; }
+  .adm-cols { font-size:2.4vw; letter-spacing:0.08em; }
+  .adm-row { padding:1.5vw; margin-bottom:1.2vw; border-radius:2.5vw; }
+  .adm-cur { font-size:3.2vw; gap:1vw; }
+  .adm-nm { display:none; }
+  .af { width:6vw; height:4vw; }
+  .adm-input { font-size:3.8vw; padding:1.4vw 0.5vw; border-width:1.5px; border-radius:2vw; }
+  .adm-card-preview { font-size:3.4vw; }
+  #admCardPct { width:26vw !important; }
+  .adm-save { font-size:5.4vw; padding:2.4vw 0; margin-top:3vw; border-radius:3vw; }
+  .adm-msg { font-size:3vw; min-height:4vw; }
+}
+  /* ===== STEAGURI: leganare continua, dus-intors (fara sfarsit, fara salt la reluare) ===== */
+.flag-box { animation:flutter 3.6s ease-in-out infinite alternate; will-change:transform; }
+.flag-box::after { right:auto; width:200%; will-change:transform;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,0.34) 0vh,rgba(0,0,0,0.3) 2.35vh,rgba(255,255,255,0.34) 4.7vh);
+  background-size:auto; background-position:0 0; animation:windWave 2.4s ease-in-out infinite alternate; }
+@keyframes flutter { from { transform:skewY(1.6deg) scaleX(0.985); } to { transform:skewY(-3deg) scaleX(1.03); } }
+@keyframes windWave { from { transform:translate3d(0,0,0); } to { transform:translate3d(-4.7vh,0,0); } }
+.still .flag-box, .still .flag-box::after { animation:none; }
+
+/* ===== DOAR STEAGURILE SE MISCA: restul animatiilor oprite (usureaza TV-ul) ===== */
+.w-icon,
+.cap::after, .cardbox::after, .nb.up, .cardbox.up { animation:none !important; }
+/* cuburile din antet (CUMPARAM / WE BUY, VINDEM / WE SELL, VANZARE CARD / POS) raman in miscare: doar transform, usor */
+/* dunga aurie de sub titlu: se mareste si se micsoreaza (doar transform + opacity, foarte usor) */
+.brand-line { transform-origin:0 50%; will-change:transform, opacity; animation:lineBreath 6s ease-in-out infinite; }
+@keyframes lineBreath { 0%,100% { transform:scaleX(0.55); opacity:0.7; } 50% { transform:scaleX(1); opacity:1; } }
+.still .brand-line { animation:none; transform:none; opacity:1; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="blueDuo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.15 0.38"/><feFuncG type="table" tableValues="0.30 0.58"/><feFuncB type="table" tableValues="0.60 0.88"/></feComponentTransfer></filter><filter id="softRed" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0.55 0.22 0.22 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter><filter id="blueGlow" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.30 0.66"/><feFuncG type="table" tableValues="0.52 0.84"/><feFuncB type="table" tableValues="0.86 1"/></feComponentTransfer></filter><linearGradient id="stripeG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="70" y2="0" spreadMethod="repeat"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#a6cbf4"/><stop offset="1" stop-color="#ffffff"/></linearGradient></defs></svg>
+
+<div class="overlay" id="pinOv">
+  <div class="pin-box">
+    <div class="pin-title">Acces Admin</div>
+    <div class="pin-sub">Introduceți codul de acces</div>
+    <div class="pin-dots"><div class="pin-dot" id="pd0"></div><div class="pin-dot" id="pd1"></div><div class="pin-dot" id="pd2"></div><div class="pin-dot" id="pd3"></div></div>
+    <div class="pin-keypad">
+      <div class="pin-key" onclick="pk('1')">1</div><div class="pin-key" onclick="pk('2')">2</div><div class="pin-key" onclick="pk('3')">3</div>
+      <div class="pin-key" onclick="pk('4')">4</div><div class="pin-key" onclick="pk('5')">5</div><div class="pin-key" onclick="pk('6')">6</div>
+      <div class="pin-key" onclick="pk('7')">7</div><div class="pin-key" onclick="pk('8')">8</div><div class="pin-key" onclick="pk('9')">9</div>
+      <div class="pin-key sm" onclick="pkDel()">Șterge</div><div class="pin-key" onclick="pk('0')">0</div><div class="pin-key sm" onclick="pinClose()">Ieși</div>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+  </div>
+</div>
+
+<div class="overlay" id="adminOv">
+  <div class="admin-box">
+    <div class="adm-head">
+      <div class="adm-title">Editează Cursuri (Hermes)</div>
+      <button class="adm-close" onclick="adminClose()">X</button>
+    </div>
+    <div class="adm-cols"><div>Valuta</div><div>Cumpărăm</div><div>Vindem</div><div>Card</div></div>
+    <div id="adminRows"></div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:1vw; margin:1.5vh 0; padding-top:1.5vh; border-top:2px solid #334155;">
+      <span style="font-size:1.8vh; font-weight:700; color:#f8fafc;">Procent Card (peste curs Vindem, %)</span>
+      <input class="adm-input" type="number" step="0.01" id="admCardPct" style="width:16vw;" value="1.45" oninput="admUpdateAll()">
+    </div>
+    <div class="adm-setting-row">
+      <span class="adm-setting-lbl">Mod Sărbătoare</span>
+      <select class="adm-select" id="admHolidayMode" onchange="previewHolidayChange()">
+        <option value="auto">Automat (după dată)</option>
+        <option value="off">Normal (fără mesaj)</option>
+        <option value="valentine">14 Februarie (Valentine)</option>
+        <option value="romania">1 Decembrie</option>
+        <option value="craciun">Crăciun</option>
+        <option value="anulnou">An Nou</option>
+        <option value="martisor">Mărțișor (1–7 martie)</option>
+        <option value="femei">8 Martie</option>
+        <option value="paste">Paște</option>
+        <option value="inviat">Hristos a Înviat</option>
+      </select>
+    </div>
+    <div class="adm-setting-row">
+      <span class="adm-setting-lbl">Temă ecran</span>
+      <select class="adm-select" id="admTheme" onchange="previewThemeChange()">
+        <option value="blue">Albastră (nouă)</option>
+        <option value="white">Albă (clasică)</option>
+        <option value="pro">Executive (profesională)</option>
+        <option value="glass">Liquid Glass – diamant (albă)</option>
+        <option value="brass">Crom (oțel) – fond alb</option>
+        <option value="copper">Cupru – fond alb</option>
+      </select>
+    </div>
+    <div class="adm-setting-row">
+      <span class="adm-setting-lbl">Performanță</span>
+      <select class="adm-select" id="admPerf" onchange="previewPerfChange()">
+        <option value="full">Normală</option>
+        <option value="medium">Medie (păstrează vântul în steaguri)</option>
+        <option value="lite">Ușoară (TV slab, steaguri fixe)</option>
+      </select>
+    </div>
+    <div class="adm-setting-row">
+      <span class="adm-setting-lbl">Sursă cursuri</span>
+      <select class="adm-select" id="admSrc" onchange="previewSrcChange()">
+        <option value="auto">Automat (valutare.ro)</option>
+        <option value="manual">Manual (doar Admin)</option>
+      </select>
+    </div>
+    <div class="adm-msg" id="admSrcMsg" style="margin-top:0.6vh;"></div>
+    <div class="adm-setting-row">
+      <span class="adm-setting-lbl">Aur 14K — până la (lei/g)</span>
+      <input class="adm-input" type="number" step="0.01" id="admGold14" style="width:16vw;">
+    </div>
+    <div class="adm-setting-row">
+      <span class="adm-setting-lbl">Aur 18K — până la (lei/g)</span>
+      <input class="adm-input" type="number" step="0.01" id="admGold18" style="width:16vw;">
+    </div>
+    <div class="adm-msg" style="margin-top:0.6vh;">Aurul nu apare pe acest ecran, ci pe panoul VNNOX.</div>
+    <button class="adm-save" id="admSaveBtn" onclick="adminSave()">Salvează Cursurile</button>
+    <div class="adm-msg" id="admMsg"></div>
+  </div>
+</div>
+
+<div class="shell">
+  <header class="header">
+    <div class="brand-box">
+      <div class="brand-top">SERMIRAV <span class="ex">EXCHANGE</span></div>
+      <div class="brand-line"></div>
+      <div class="brand-sub">HERMES</div>
+    </div>
+    <div class="weather-row"><div id="wIcon" class="w-icon"></div><strong id="wTemp">--&deg;C</strong></div>
+    <div class="clock-wrap" onclick="clockTap()"><div class="clock-time"><span id="cHM">--:--</span><span class="clock-s" id="cS">:00</span></div><div class="offline" id="offl">OFFLINE</div></div>
+  </header>
+
+  <div class="cols">
+    <div class="hgroup">
+      <div class="hlab">VALUTA</div>
+      <div class="hcell buy">
+        <div class="hdr-cube-wrap"><div class="hdr-cube-track">
+          <div class="hdr-cube-item">CUMPĂRĂM</div>
+          <div class="hdr-cube-item">WE BUY</div>
+          <div class="hdr-cube-item">CUMPĂRĂM</div>
+        </div></div>
+      </div>
+      <div class="hcell sell">
+        <div class="hdr-cube-wrap"><div class="hdr-cube-track">
+          <div class="hdr-cube-item">VINDEM</div>
+          <div class="hdr-cube-item">WE SELL</div>
+          <div class="hdr-cube-item">VINDEM</div>
+        </div></div>
+      </div>
+    </div>
+    <div class="hcell card">
+      <div class="hdr-cube-wrap"><div class="hdr-cube-track">
+        <div class="hdr-cube-item">VÂNZARE CARD</div>
+        <div class="hdr-cube-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff8e1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><line x1="2" y1="10" x2="22" y2="10"/></svg>POS
+        </div>
+        <div class="hdr-cube-item">VÂNZARE CARD</div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<button class="admin-btn" onclick="pinOpen()">M</button>
+
+<script>
+/* ================= SETARI SERMIRAV EXCHANGE HERMES ================= */
+var PIN = "2580";                                   /* cod admin (4 cifre) */
+var FB_DB = "https://sermirav-exchange-default-rtdb.europe-west1.firebasedatabase.app"; /* baza Firebase Realtime Database */
+var FB_PATH = "/hermesTv/rates";                    /* locul unde sunt salvate cursurile */
+var FB_URL = FB_DB + FB_PATH;
+var FB_TIMEOUT = 15000;                             /* ms, asteptare raspuns Firebase */
+var RATES_POLL_MS = 30000;                          /* cursurile se reiau la 30 secunde */
+var CARD_PCT_DEFAULT = 1.45;                        /* procent card peste Vindem, % (se schimba din admin) */
+var CARD_MARKUP = 1 + CARD_PCT_DEFAULT / 100;
+var GOLD = { k14: 325, k18: 405 };                  /* aur 14K / 18K (lei/g): nu apare pe acest ecran, doar il citeste panoul VNNOX */
+var LS_KEY = "sermiravHermesRates";                       /* copie locala pentru cand nu e internet */
+var TZ = "Europe/Bucharest";                        /* fus orar ceas */
+var WEATHER_LAT = 45.0997, WEATHER_LON = 24.3693;   /* Ramnicu Valcea */
+var WEATHER_POLL_MS = 600000;                       /* vremea se reia la 10 minute */
+var BRAND_MAX_SCALE = 1.12;                         /* cat de lat poate fi titlul */
+var FLAG_MOTION = "light";                          /* "light" = steaguri cu miscare usoara, "off" = steaguri fixe (daca tot sacadeaza) */
+if (FLAG_MOTION === "off") document.documentElement.className += " still";
+var GREETINGS = true;                               /* mesaje de sarbatori automate (se pot opri cu false) */
+var GREET_FORCE = "";                               /* gol = dupa data; sau "off", "romania", "craciun", "anulnou", "martisor", "femei", "paste", "inviat". Se schimba si din Admin */
+var HOLIDAY_8MARTIE_TXT = "LA MULȚI ANI, DOAMNELOR!"; /* textul de 8 martie */
+var HOLIDAY_14FEB_TXT = "ZIUA ÎNDRĂGOSTIȚILOR";      /* textul de 14 februarie */
+var THEME = "blue";
+var PERF = "lite";                                  /* "full" = normal, "lite" = usor pentru TV slab (se schimba si din Admin -> Performanta) */                                 /* "blue" = tema noua, "white" = tema alba clasica, "pro" = Executive (profesionala), "glass" = Liquid Glass diamant, "brass" = Crom (otel) pe fond alb, "copper" = Cupru pe fond alb (se schimba si din Admin -> Tema ecran) */
+var VALUTARE_BASE = "https://valutare-proxy.matesucatalin.workers.dev"; /* adresa Worker-ului Cloudflare; gol = dezactivat, panoul foloseste doar Admin */
+var VALUTARE_LOC = "hermes";                           /* mese / lidl / matei / hermes / centru / tictac */
+var SRC_MODE = "auto";                            /* "auto" = valutare.ro (cu rezerva Admin), "manual" = doar Admin (se schimba si din Admin -> Sursa cursuri) */
+/* Vizual: in CSS, la inceput, sunt --emblem-opacity (desenele) si --shine-time (stralucirea) */
+/* ============================================================= */
+
+var CURRENCIES = [
+  {code:"EUR", name:"EURO"},
+  {code:"USD", name:"DOLAR <br class='lb'>AMERICAN"},
+  {code:"GBP", name:"LIRA <br class='lb'>STERLINA"},
+  {code:"CHF", name:"FRANC <br class='lb'>ELVETIAN"},
+  {code:"CAD", name:"DOLAR <br class='lb'>CANADIAN"},
+  {code:"AUD", name:"DOLAR <br class='lb'>AUSTRALIAN"},
+  {code:"PLN", name:"ZLOT <br class='lb'>POLONEZ"},
+  {code:"TRY", name:"LIRA <br class='lb'>TURCEASCA"},
+  {code:"HUF", name:"FORINT <br class='lb'>MAGHIAR"},
+  {code:"AED", name:"DIRHAM <br class='lb'>EMIRATE"}
+];
+function plainName(n) { return n.replace(/<br[^>]*>/g, " "); }
+
+/* FUNDAL: culorile steagului valutei, incetosate */
+function noteSvg(code) {
+  return '<div class="wash"><svg viewBox="0 0 30 20" preserveAspectRatio="none"><g filter="url(#softRed)">' + FL[code][0] + '</g></svg></div>';
+}
+
+var DEF = {
+  EUR:{buy:4.97,sell:5.05}, USD:{buy:4.33,sell:4.45},
+  GBP:{buy:5.82,sell:6.03}, CHF:{buy:5.59,sell:5.71},
+  CAD:{buy:3.07,sell:3.30}, AUD:{buy:2.76,sell:3.10},
+  PLN:{buy:1.14,sell:1.22}, TRY:{buy:0.095,sell:0.119},
+  HUF:{buy:0.013,sell:0.0141}, AED:{buy:1.0020,sell:1.2500}
+};
+var rates = {};
+for (var dk in DEF) rates[dk] = DEF[dk];
+(function () {
+  try {
+    var s = localStorage.getItem(LS_KEY);
+    if (s) {
+      var d = JSON.parse(s);
+      if (d && d.rates) { rates = d.rates; if (typeof d.pct === "number") CARD_MARKUP = 1 + d.pct / 100; if (typeof d.holidayMode === "string") GREET_FORCE = d.holidayMode; if (typeof d.theme === "string") THEME = d.theme; if (typeof d.perf === "string") PERF = d.perf; if (typeof d.src === "string") SRC_MODE = d.src; if (d.gold && typeof d.gold.k14 === "number" && typeof d.gold.k18 === "number") GOLD = d.gold; }
+    }
+  } catch (e) {}
+})();
+function cacheRates() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify({ rates: rates, pct: (CARD_MARKUP - 1) * 100, holidayMode: GREET_FORCE, theme: THEME, perf: PERF, src: SRC_MODE, gold: GOLD })); } catch (e) {}
+}
+function applyTheme() { var c = document.documentElement.classList; if (THEME === "dark") THEME = "pro"; c.remove("theme-white"); c.remove("theme-pro"); c.remove("theme-glass"); c.remove("theme-brass"); c.remove("theme-copper"); if (THEME === "white") c.add("theme-white"); else if (THEME === "pro") c.add("theme-pro"); else if (THEME === "glass") c.add("theme-glass"); else if (THEME === "brass") c.add("theme-brass"); else if (THEME === "copper") c.add("theme-copper"); }
+applyTheme();
+function applyPerf() { var c = document.documentElement.classList; c.remove("lite"); c.remove("med"); if (PERF === "lite") c.add("lite"); else if (PERF === "medium") c.add("med"); }
+applyPerf();
+function setOffline(on) { document.getElementById("offl").classList.toggle("show", !!on); }
+function mergeRates(d) {
+  var out = {};
+  for (var i = 0; i < CURRENCIES.length; i++) {
+    var k = CURRENCIES[i].code;
+    out[k] = (d && d[k] && typeof d[k] === "object") ? d[k] : (rates[k] || {});
+  }
+  return out;
+}
+
+function star(cx, cy, R, r, rot, fill) {
+  var p = [], i, a, q;
+  for (i = 0; i < 10; i++) { a = rot + i * Math.PI / 5; q = i % 2 ? r : R; p.push((cx + q * Math.sin(a)).toFixed(2) + "," + (cy - q * Math.cos(a)).toFixed(2)); }
+  return '<polygon points="' + p.join(" ") + '" fill="' + fill + '"/>';
+}
+function gbBody() {
+  return '<rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#c8102e" stroke-width="1.6"/><path d="M15 0V20M0 10H30" stroke="#fff" stroke-width="6.5"/><path d="M15 0V20M0 10H30" stroke="#c8102e" stroke-width="4"/>';
+}
+var FL = {};
+(function () {
+  var k, r, c, s;
+  s = '<rect width="30" height="20" fill="#039"/>';
+  for (k = 0; k < 12; k++) s += '<circle cx="' + (15 + 6 * Math.sin(k * Math.PI / 6)).toFixed(2) + '" cy="' + (10 - 6 * Math.cos(k * Math.PI / 6)).toFixed(2) + '" r=".9" fill="#fc0"/>';
+  FL.EUR = [s, "xMidYMid slice"];
+  s = '<rect width="30" height="20" fill="#fff"/>';
+  for (k = 0; k < 13; k += 2) s += '<rect y="' + (k * 20 / 13).toFixed(2) + '" width="30" height="' + (20 / 13).toFixed(2) + '" fill="#b22234"/>';
+  s += '<rect width="12" height="10.77" fill="#3c3b6e"/>';
+  for (r = 0; r < 4; r++) for (c = 0; c < 5; c++) s += '<circle cx="' + (1.4 + c * 2.3) + '" cy="' + (1.5 + r * 2.4) + '" r=".55" fill="#fff"/>';
+  FL.USD = [s, "xMinYMid slice"];
+  FL.GBP = [gbBody(), "xMidYMid slice"];
+  FL.CHF = ['<rect width="30" height="20" fill="#d52b1e"/><rect x="13" y="4.5" width="4" height="11" fill="#fff"/><rect x="9.5" y="8" width="11" height="4" fill="#fff"/>', "xMidYMid slice"];
+  FL.CAD = ['<rect width="30" height="20" fill="#fff"/><rect width="7.5" height="20" fill="#d52b1e"/><rect x="22.5" width="7.5" height="20" fill="#d52b1e"/><polygon fill="#d52b1e" points="15,3.5 16.3,6.5 18.8,5.7 18,9 20.5,8.7 19,11 20,12 15.8,12.6 15.8,16.5 14.2,16.5 14.2,12.6 10,12 11,11 9.5,8.7 12,9 11.2,5.7 13.7,6.5"/>', "xMidYMid slice"];
+  s = '<rect width="30" height="20" fill="#00247d"/><g transform="scale(.5)">' + gbBody() + '</g>' + star(7.5, 15.5, 2, .9, 0, "#fff");
+  s += star(22.5, 3.5, 1.3, .55, 0, "#fff") + star(26.5, 8, 1.3, .55, 0, "#fff") + star(19.5, 8.5, 1.3, .55, 0, "#fff") + star(22.5, 15, 1.3, .55, 0, "#fff") + star(24.2, 10.8, .8, .35, 0, "#fff");
+  FL.AUD = [s, "xMidYMid slice"];
+  FL.PLN = ['<rect width="30" height="10" fill="#fff"/><rect y="10" width="30" height="10" fill="#dc143c"/>', "xMidYMid slice"];
+  FL.TRY = ['<rect width="30" height="20" fill="#e30a17"/><circle cx="11.2" cy="10" r="5" fill="#fff"/><circle cx="12.5" cy="10" r="4" fill="#e30a17"/>' + star(17.4, 10, 2, .8, -Math.PI / 2, "#fff"), "xMidYMid slice"];
+  FL.HUF = ['<rect width="30" height="6.7" fill="#ce2939"/><rect y="6.7" width="30" height="6.7" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#477050"/>', "xMidYMid slice"];
+  FL.AED = ['<rect width="30" height="6.7" fill="#00732f"/><rect y="6.7" width="30" height="6.7" fill="#fff"/><rect y="13.4" width="30" height="6.6" fill="#000"/><rect width="7.5" height="20" fill="#f00"/>', "xMinYMid slice"];
+})();
+function flagSvg(code) {
+  var f = FL[code];
+  return '<svg viewBox="0 0 30 20" preserveAspectRatio="' + f[1] + '">' + f[0] + '</svg>';
+}
+
+function cardRate(s) { return (s === null || s === undefined || s === "") ? null : parseFloat(s) * CARD_MARKUP; }
+function fmt(v) { return (v === null || v === undefined || v === "" || isNaN(parseFloat(v))) ? "--" : parseFloat(v).toFixed(4); }
+
+function blueFlagSvg(code) {
+  var f = FL[code];
+  return '<svg viewBox="0 0 30 20" preserveAspectRatio="none"><g filter="url(#blueDuo)">' + f[0] + '</g></svg>';
+}
+function buildRows() {
+  var h = "";
+  for (var i = 0; i < CURRENCIES.length; i++) {
+    var c = CURRENCIES[i], r = rates[c.code] || {};
+    h += '<div class="row"><div class="cap">' +
+      '<div class="cur-emblem">' + noteSvg(c.code) + '</div>' +
+      '<div class="flag-blue">' + blueFlagSvg(c.code) + '</div>' +
+      '<div class="cur-info"><div class="flag-box">' + flagSvg(c.code) + '</div>' +
+      '<div class="cur-txt"><div class="cur-code">' + c.code + '</div><div class="cur-name">' + c.name + '</div></div></div>' +
+      '<div class="nb buy"><span class="nbv" id="b-' + c.code + '">' + fmt(r.buy) + '</span></div>' +
+      '<div class="nb sell"><span class="nbv" id="s-' + c.code + '">' + fmt(r.sell) + '</span></div></div>' +
+      '<div class="cardbox" id="c-' + c.code + '">' + fmt(cardRate(r.sell)) + '</div></div>';
+  }
+  document.getElementById("list").innerHTML = h;
+}
+
+function setVal(el, txt) {
+  if (!el || el.textContent === txt) return;
+  el.textContent = txt;
+  el.classList.remove("up"); void el.offsetWidth; el.classList.add("up");
+  clearTimeout(el._t);
+  el._t = setTimeout(function () { el.classList.remove("up"); }, 800);
+}
+function updateVals() {
+  for (var i = 0; i < CURRENCIES.length; i++) {
+    var k = CURRENCIES[i].code, r = rates[k] || {};
+    setVal(document.getElementById("b-" + k), fmt(r.buy));
+    setVal(document.getElementById("s-" + k), fmt(r.sell));
+    setVal(document.getElementById("c-" + k), fmt(cardRate(r.sell)));
+  }
+}
+
+function fetchRates() {
+  var x = new XMLHttpRequest();
+  x.open("GET", FB_URL + ".json", true);
+  x.timeout = FB_TIMEOUT;
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    if (x.status === 200) {
+      try {
+        var d = JSON.parse(x.responseText);
+        if (d) {
+          if (typeof d._cardPct === "number") CARD_MARKUP = 1 + d._cardPct / 100;
+          if (d.gold) { if (typeof d.gold.k14 === "number") GOLD.k14 = d.gold.k14; if (typeof d.gold.k18 === "number") GOLD.k18 = d.gold.k18; }
+          if (typeof d._holidayMode === "string" && d._holidayMode !== GREET_FORCE) { GREET_FORCE = d._holidayMode; applyHolidayTheme(); }
+          if (typeof d._theme === "string" && d._theme !== THEME) { THEME = d._theme; applyTheme(); }
+          if (typeof d._perf === "string" && d._perf !== PERF) { PERF = d._perf; applyPerf(); applyHolidayTheme(); }
+          if (typeof d._srcMode === "string" && d._srcMode !== SRC_MODE) { SRC_MODE = d._srcMode; if (SRC_MODE === "auto") fetchValutare(); }
+          if (!valutareFresh()) rates = mergeRates(d); cacheRates(); updateVals(); setOffline(false);
+          return;
+        }
+      } catch (e) {}
+    }
+    setOffline(true);
+  };
+  x.send();
+}
+/* ---------- CURSURI DE PE valutare.ro (prin Worker), cu rezerva Firebase/Admin ---------- */
+var VAL_T = 0, VAL_MSG = "", VAL_SIG = "";
+function valutareOn() { return !!VALUTARE_BASE && SRC_MODE !== "manual"; }
+function valutareFresh() { return valutareOn() && VAL_T > 0 && (Date.now() - VAL_T) < 3 * RATES_POLL_MS; }
+function mirrorFB(nr) {
+  var o = {}, k;
+  for (k in nr) o[k] = nr[k];
+  o._src = "valutare.ro"; o._srcAt = new Date().toISOString();
+  var x = new XMLHttpRequest();
+  x.open("PATCH", FB_URL + ".json", true);
+  x.setRequestHeader("Content-Type", "application/json");
+  x.send(JSON.stringify(o));
+}
+function applyValutare(d) {
+  if (!d || !d.ok || !d.rates) { VAL_MSG = (d && d.error) || "răspuns invalid"; return false; }
+  var nr = {}, good = 0, i, k, r, b, s, p;
+  for (i = 0; i < CURRENCIES.length; i++) {
+    k = CURRENCIES[i].code; p = rates[k] || {};
+    nr[k] = { buy: p.buy === undefined ? null : p.buy, sell: p.sell === undefined ? null : p.sell };
+    r = d.rates[k]; if (!r) continue;
+    b = parseFloat(r.buy); s = parseFloat(r.sell);
+    if (!(b > 0) || !(s > 0) || s < b) continue;
+    if (p.sell > 0 && (s / p.sell > 1.3 || s / p.sell < 0.7)) continue;
+    nr[k] = { buy: b, sell: s }; good++;
+  }
+  if (good < 6) { VAL_MSG = "prea puține valute valide (" + good + ")"; return false; }
+  rates = nr; VAL_T = Date.now(); VAL_MSG = "OK";
+  var sig = JSON.stringify(nr);
+  if (sig !== VAL_SIG) { VAL_SIG = sig; mirrorFB(nr); }
+  cacheRates(); updateVals();
+  return true;
+}
+function fetchValutare() {
+  if (!valutareOn()) return;
+  var baseUrl = VALUTARE_BASE.replace(/\/+$/, "");
+  var x = new XMLHttpRequest();
+  x.open("GET", baseUrl + (baseUrl.indexOf("?") < 0 ? "?" : "&") + "loc=" + encodeURIComponent(VALUTARE_LOC) + "&_=" + Date.now(), true);
+  x.timeout = FB_TIMEOUT;
+  x.onreadystatechange = function () {
+    if (x.readyState !== 4) return;
+    if (x.status === 200) { try { applyValutare(JSON.parse(x.responseText)); } catch (e) { VAL_MSG = "răspuns invalid"; } }
+    else VAL_MSG = "HTTP " + x.status;
+  };
+  x.send();
+}
+function admSrcStatus() {
+  var el = document.getElementById("admSrcMsg"), t;
+  if (!el) return;
+  if (!VALUTARE_BASE) t = "valutare.ro nu este configurat – se folosesc cursurile din Admin.";
+  else if (SRC_MODE === "manual") t = "Manual: cursurile se modifică doar aici.";
+  else if (valutareFresh()) t = "valutare.ro: OK, ultima citire " + new Intl.DateTimeFormat("ro-RO", {timeZone:TZ, hour:"2-digit", minute:"2-digit", second:"2-digit"}).format(new Date(VAL_T)) + ". Modificările de aici se suprascriu la 30 s; pentru cursuri manuale alege Manual.";
+  else t = "valutare.ro indisponibil (" + (VAL_MSG || "se verifică") + ") – se folosesc cursurile din Admin.";
+  el.textContent = t;
+}
+function saveRates(nr, cb) {
+  var x = new XMLHttpRequest();
+  x.open("PATCH", FB_URL + ".json", true);                /* PATCH = actualizeaza doar ce trimitem; nu sterge alte campuri din nod */
+  x.setRequestHeader("Content-Type", "application/json");
+  x.onreadystatechange = function () { if (x.readyState === 4) cb(x.status === 200 ? null : "Eroare HTTP " + x.status); };
+  x.send(JSON.stringify(nr));
+}
+
+function tick() {
+  var p = new Intl.DateTimeFormat("en-US", {timeZone:TZ, hour12:false, hour:"numeric", minute:"numeric", second:"numeric"}).formatToParts(new Date()), o = {};
+  for (var i = 0; i < p.length; i++) if (p[i].type !== "literal") o[p[i].type] = p[i].value;
+  var hr = parseInt(o.hour, 10) % 24;
+  document.getElementById("cHM").textContent = String(hr).padStart(2, "0") + ":" + String(o.minute).padStart(2, "0");
+  document.getElementById("cS").textContent = ":" + String(o.second).padStart(2, "0");
+}
+
+var SV = {
+  sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffb300"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" stroke="#ffb300" stroke-width="2" stroke-linecap="round"/></svg>',
+  cloud:'<svg viewBox="0 0 24 24"><path d="M6.5 18A3.5 3.5 0 0 1 10 14.5c.3 0 .58.04.85.11A4.5 4.5 0 0 1 19.5 13a4.5 4.5 0 0 1 .5 8.97V22H6.5a3.5 3.5 0 0 1 0-7z" fill="#b0bec5"/></svg>',
+  partly:'<svg viewBox="0 0 24 24"><circle cx="15.5" cy="8.5" r="3.5" fill="#ffb300"/><path d="M6.5 18A3.5 3.5 0 0 1 10 14.5c.3 0 .58.04.85.11A4.5 4.5 0 0 1 19.5 13a4.5 4.5 0 0 1 .5 8.97V22H6.5a3.5 3.5 0 0 1 0-7z" fill="#cfd8dc"/></svg>',
+  rain:'<svg viewBox="0 0 24 24"><path d="M6.5 15A3.5 3.5 0 0 1 10 11.5c.3 0 .58.04.85.11A4.5 4.5 0 0 1 19.5 10a4.5 4.5 0 0 1 .5 8.97V19H6.5a3.5 3.5 0 0 1 0-7z" fill="#90a4ae"/><path d="M9 21v2M13 21v2M17 21v2" stroke="#29b6f6" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  snow:'<svg viewBox="0 0 24 24"><path d="M6.5 15A3.5 3.5 0 0 1 10 11.5c.3 0 .58.04.85.11A4.5 4.5 0 0 1 19.5 10a4.5 4.5 0 0 1 .5 8.97V19H6.5a3.5 3.5 0 0 1 0-7z" fill="#90a4ae"/><circle cx="9" cy="22" r="1" fill="#e0e0e0"/><circle cx="13" cy="22" r="1" fill="#e0e0e0"/><circle cx="17" cy="22" r="1" fill="#e0e0e0"/></svg>',
+  storm:'<svg viewBox="0 0 24 24"><path d="M6.5 15A3.5 3.5 0 0 1 10 11.5c.3 0 .58.04.85.11A4.5 4.5 0 0 1 19.5 10a4.5 4.5 0 0 1 .5 8.97V19H6.5a3.5 3.5 0 0 1 0-7z" fill="#78909c"/><path d="M13 18l-2 3h3l-1 3" stroke="#ffeb3b" stroke-width="1.5" fill="none"/></svg>'
+};
+var WC = {0:"sun",1:"partly",2:"partly",3:"cloud",45:"cloud",48:"cloud",
+  51:"rain",53:"rain",55:"rain",56:"rain",57:"rain",61:"rain",63:"rain",65:"rain",66:"rain",67:"rain",
+  71:"snow",73:"snow",75:"snow",77:"snow",80:"rain",81:"rain",82:"storm",85:"snow",86:"snow",95:"storm",96:"storm",99:"storm"};
+function fetchWeather() {
+  var x = new XMLHttpRequest();
+  x.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=" + WEATHER_LAT + "&longitude=" + WEATHER_LON + "&current=temperature_2m,weathercode&timezone=auto", true);
+  x.onreadystatechange = function () {
+    if (x.readyState === 4 && x.status === 200) {
+      try {
+        var d = JSON.parse(x.responseText);
+        document.getElementById("wIcon").innerHTML = SV[WC[d.current.weathercode] || "partly"];
+        document.getElementById("wTemp").innerHTML = Math.round(d.current.temperature_2m) + "&deg;C";
+      } catch (e) {}
+    }
+  };
+  x.send();
+}
+
+var buf = "";
+function dots() { for (var i = 0; i < 4; i++) document.getElementById("pd" + i).classList.toggle("on", i < buf.length); }
+window.pk = function (d) {
+  if (buf.length >= 4) return;
+  buf += d; dots();
+  if (buf.length === 4) setTimeout(function () {
+    if (buf === PIN) { pinClose(); adminOpen(); }
+    else { document.getElementById("pinErr").textContent = "Cod incorect."; setTimeout(function () { buf = ""; dots(); document.getElementById("pinErr").textContent = ""; }, 900); }
+    buf = "";
+  }, 150);
+};
+window.pkDel = function () { buf = buf.slice(0, -1); dots(); };
+window.pinClose = function () { document.getElementById("pinOv").classList.remove("show"); buf = ""; dots(); document.getElementById("pinErr").textContent = ""; };
+window.pinOpen = function () { document.getElementById("pinOv").classList.add("show"); };
+var tc = 0, tt = null;
+window.clockTap = function () { tc++; clearTimeout(tt); tt = setTimeout(function () { tc = 0; }, 1400); if (tc >= 3) { tc = 0; pinOpen(); } };
+var kb = "", kt = null;
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") { pinClose(); adminClose(); return; }
+  if (e.key >= "0" && e.key <= "9") {
+    kb += e.key; clearTimeout(kt); kt = setTimeout(function () { kb = ""; }, 4000);
+    if (kb.slice(-4) === PIN) { kb = ""; pinClose(); adminOpen(); }
+  }
+});
+
+function adminOpen() {
+  var rows = document.getElementById("adminRows");
+  rows.innerHTML = "";
+  for (var i = 0; i < CURRENCIES.length; i++) {
+    var cur = CURRENCIES[i], rv = rates[cur.code] || {};
+    var row = document.createElement("div");
+    row.className = "adm-row";
+    row.id = "ar-" + cur.code;
+    row.innerHTML =
+      '<div class="adm-cur"><span class="af">' + flagSvg(cur.code) + '</span>' + cur.code + '<span class="adm-nm"> - ' + plainName(cur.name) + '</span></div>' +
+      '<input class="adm-input" type="number" step="0.0001" id="ab-' + cur.code + '" value="' + (rv.buy || "") + '">' +
+      '<input class="adm-input" type="number" step="0.0001" id="as-' + cur.code + '" oninput="admUpdateAll()" value="' + (rv.sell || "") + '">' +
+      '<div class="adm-card-preview" id="ac-' + cur.code + '">' + fmt(cardRate(rv.sell)) + '</div>';
+    rows.appendChild(row);
+  }
+  document.getElementById("admCardPct").value = ((CARD_MARKUP - 1) * 100).toFixed(2);
+  var hs = document.getElementById("admHolidayMode"); if (hs) hs.value = GREET_FORCE || "auto";
+  var ts = document.getElementById("admTheme"); if (ts) ts.value = THEME;
+  var ps = document.getElementById("admPerf"); if (ps) ps.value = PERF;
+  var ss = document.getElementById("admSrc"); if (ss) ss.value = SRC_MODE;
+  admSrcStatus();
+  var g14i = document.getElementById("admGold14"), g18i = document.getElementById("admGold18");
+  if (g14i) g14i.value = GOLD.k14; if (g18i) g18i.value = GOLD.k18;
+  document.getElementById("adminOv").classList.add("show");
+}
+window.admUpdateAll = function () {
+  var pct = parseFloat(document.getElementById("admCardPct").value);
+  if (isNaN(pct)) pct = (CARD_MARKUP - 1) * 100;
+  for (var i = 0; i < CURRENCIES.length; i++) {
+    var k = CURRENCIES[i].code, s = parseFloat(document.getElementById("as-" + k).value);
+    document.getElementById("ac-" + k).textContent = isNaN(s) ? "--" : (s * (1 + pct / 100)).toFixed(4);
+  }
+};
+window.previewHolidayChange = function () {
+  var sel = document.getElementById("admHolidayMode");
+  if (!sel) return;
+  GREET_FORCE = sel.value === "auto" ? "" : sel.value;
+  cacheRates(); applyHolidayTheme();
+};
+window.previewThemeChange = function () {
+  var sel = document.getElementById("admTheme");
+  if (!sel) return;
+  THEME = sel.value;
+  applyTheme(); cacheRates();
+};
+window.previewPerfChange = function () {
+  var sel = document.getElementById("admPerf");
+  if (!sel) return;
+  PERF = sel.value;
+  applyPerf(); cacheRates(); applyHolidayTheme();
+};
+window.previewSrcChange = function () {
+  var sel = document.getElementById("admSrc");
+  if (!sel) return;
+  SRC_MODE = sel.value;
+  cacheRates();
+  if (SRC_MODE === "auto") fetchValutare();
+  admSrcStatus();
+};
+window.adminClose = function () { document.getElementById("adminOv").classList.remove("show"); };
+window.adminSave = function () {
+  var btn = document.getElementById("admSaveBtn"), msg = document.getElementById("admMsg"), nr = {}, bad = [], i, k, b, s;
+  for (i = 0; i < CURRENCIES.length; i++) {
+    k = CURRENCIES[i].code;
+    b = parseFloat(document.getElementById("ab-" + k).value);
+    s = parseFloat(document.getElementById("as-" + k).value);
+    document.getElementById("ar-" + k).classList.remove("bad");
+    if (!isNaN(b) && !isNaN(s) && s < b) { bad.push(k); document.getElementById("ar-" + k).classList.add("bad"); }
+    nr[k] = { buy: isNaN(b) ? null : b, sell: isNaN(s) ? null : s };
+  }
+  if (bad.length) {
+    msg.textContent = "Vindem < Cumpărăm la: " + bad.join(", ") + ". Corectează."; msg.className = "adm-msg err";
+    return;
+  }
+  var pct = parseFloat(document.getElementById("admCardPct").value);
+  if (isNaN(pct)) pct = (CARD_MARKUP - 1) * 100;
+  nr._cardPct = pct;
+  nr._theme = THEME;
+  nr._perf = PERF;
+  nr._srcMode = SRC_MODE;
+  var g14v = parseFloat(document.getElementById("admGold14").value), g18v = parseFloat(document.getElementById("admGold18").value);
+  nr.gold = { k14: isNaN(g14v) ? GOLD.k14 : g14v, k18: isNaN(g18v) ? GOLD.k18 : g18v };
+  var hs2 = document.getElementById("admHolidayMode");
+  nr._holidayMode = hs2 ? (hs2.value === "auto" ? "" : hs2.value) : GREET_FORCE;
+  btn.disabled = true; btn.textContent = "Se salvează...";
+  saveRates(nr, function (err) {
+    if (!err) { CARD_MARKUP = 1 + pct / 100; rates = mergeRates(nr); GOLD = nr.gold; cacheRates(); updateVals(); setOffline(false); msg.textContent = "Salvat cu succes!"; msg.className = "adm-msg ok"; }
+    else { msg.textContent = "Eroare: " + err; msg.className = "adm-msg err"; }
+    btn.disabled = false; btn.textContent = "Salvează Cursurile";
+    setTimeout(function () { msg.textContent = ""; msg.className = "adm-msg"; }, 4000);
+  });
+};
+
+buildRows();
+/* ---- SARBATORI: 1 Decembrie, Craciun, Anul Nou, Martisor, 8 Martie, Paste ---- */
+var HKIND = "";
+function easterUTC(y) {                                /* Pastele ortodox: formula iuliana + diferenta de zile a secolului */
+  var a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+  var m = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+  return Date.UTC(y, m - 1, day + Math.floor(y / 100) - Math.floor(y / 400) - 2);
+}
+function todayParts() {
+  var p = new Intl.DateTimeFormat("en-US", {timeZone:TZ, year:"numeric", month:"numeric", day:"numeric"}).formatToParts(new Date()), o = {};
+  for (var i = 0; i < p.length; i++) if (p[i].type !== "literal") o[p[i].type] = parseInt(p[i].value, 10);
+  return o;
+}
+function pickHoliday() {
+  var t = todayParts(), m = t.month, d = t.day, n = Date.UTC(t.year, m - 1, d), D = 864e5, e = easterUTC(t.year);
+  if (m === 2 && d === 14) return "valentine";
+  if (m === 12 && d === 1) return "romania";
+  if (m === 12 && d >= 10 && d <= 28) return "craciun";
+  if ((m === 12 && d >= 29) || (m === 1 && d <= 2)) return "anulnou";
+  if (m === 3 && d >= 1 && d <= 7) return "martisor";
+  if (m === 3 && d === 8) return "femei";
+  if (n >= e - 7 * D && n <= e + 3 * D) return n >= e ? "inviat" : "paste";
+  return "";
+}
+
+var H_SLEIGH = '<svg viewBox="0 0 220 100"><path d="M150 70L112 74" stroke="#6b4220" stroke-width="2.5" fill="none"/><ellipse cx="182" cy="58" rx="20" ry="11" fill="#8a5a2b"/><path d="M164 66L160 84M172 68L170 84M192 68L196 84M200 64L206 82" stroke="#6b4220" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M196 54L206 40" stroke="#8a5a2b" stroke-width="9" stroke-linecap="round" fill="none"/><circle cx="209" cy="38" r="7" fill="#8a5a2b"/><circle cx="215" cy="39" r="3" fill="#e0474c"/><path d="M205 31L202 20M205 31L212 22M202 20L198 17M212 22L216 18" stroke="#6b4220" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M10 84Q10 92 22 92L112 92Q124 92 120 80" stroke="#b8860b" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 82L40 92M96 82L96 92" stroke="#b8860b" stroke-width="3"/><path d="M16 60L116 60Q122 84 108 84L28 84Q14 84 16 60Z" fill="#c8202f"/><path d="M20 70L112 70" stroke="#e8c14a" stroke-width="3"/><circle cx="28" cy="50" r="12" fill="#8a5a2b"/><path d="M22 41L34 41L32 45L24 45Z" fill="#6b4220"/><path d="M52 62Q52 46 66 46Q80 46 80 62Z" fill="#c8202f"/><circle cx="66" cy="38" r="8" fill="#f2c9a0"/><path d="M56 38Q56 58 66 60Q76 58 76 38Q66 48 56 38Z" fill="#fff"/><circle cx="63" cy="36" r="1.1" fill="#222"/><circle cx="69" cy="36" r="1.1" fill="#222"/><circle cx="66" cy="40" r="1.8" fill="#e58a7a"/><path d="M56 32Q58 12 76 14Q82 15 77 32Z" fill="#c8202f"/><rect x="55" y="29" width="24" height="5" rx="2.5" fill="#fff"/><circle cx="76" cy="14" r="4" fill="#fff"/></svg>';
+
+var H_BUNNY =
+  '<svg viewBox="0 0 100 76" fill="none"><defs>' +
+  '<radialGradient id="furBodyGrad" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#c9b49c"/><stop offset="55%" stop-color="#9b8369"/><stop offset="100%" stop-color="#69533e"/></radialGradient>' +
+  '<radialGradient id="furHeadGrad" cx="45%" cy="32%" r="62%"><stop offset="0%" stop-color="#d4c0a8"/><stop offset="60%" stop-color="#a68d72"/><stop offset="100%" stop-color="#6e5741"/></radialGradient>' +
+  '<linearGradient id="earOuterGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#b89f84"/><stop offset="100%" stop-color="#755d46"/></linearGradient>' +
+  '<linearGradient id="earInnerGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f5b8c2"/><stop offset="100%" stop-color="#d98796"/></linearGradient>' +
+  '<linearGradient id="muzzleGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f7efe4"/><stop offset="100%" stop-color="#decbb4"/></linearGradient>' +
+  '<linearGradient id="eggRubyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d93848"/><stop offset="55%" stop-color="#9c1926"/><stop offset="100%" stop-color="#5e0b13"/></linearGradient>' +
+  '<linearGradient id="eggGoldTrim" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe082"/><stop offset="55%" stop-color="#d4a72c"/><stop offset="100%" stop-color="#8c6208"/></linearGradient>' +
+  '</defs>' +
+  '<ellipse cx="50" cy="71" rx="30" ry="3.2" fill="#4a3725" opacity="0.2"/>' +
+  '<circle cx="15" cy="47" r="7.5" fill="#ffffff" stroke="#cfc0ad" stroke-width="1"/>' +
+  '<path d="M60 56C62 62 62 66 60 69L68 69C68 64 67 60 66 56Z" fill="#a98f75" stroke="#5c4734" stroke-width="1"/>' +
+  '<ellipse cx="45" cy="50" rx="27" ry="16.5" fill="url(#furBodyGrad)" stroke="#5c4734" stroke-width="1.2"/>' +
+  '<ellipse cx="28" cy="53" rx="15" ry="13" fill="url(#furHeadGrad)" stroke="#5c4734" stroke-width="1.2"/>' +
+  '<path d="M20 64C18 68 20 71 26 71L42 71C46 71 46 67 42 66L30 64Z" fill="url(#furBodyGrad)" stroke="#5c4734" stroke-width="1.1"/>' +
+  '<ellipse cx="73" cy="14" rx="4.2" ry="14" transform="rotate(8 73 14)" fill="url(#earOuterGrad)" stroke="#5c4734" stroke-width="1"/>' +
+  '<circle cx="72" cy="39" r="12" fill="url(#furHeadGrad)" stroke="#5c4734" stroke-width="1.2"/>' +
+  '<ellipse cx="65" cy="15" rx="4.8" ry="15.5" transform="rotate(-16 65 15)" fill="url(#earOuterGrad)" stroke="#5c4734" stroke-width="1.1"/>' +
+  '<ellipse cx="65.3" cy="16" rx="2.1" ry="11" transform="rotate(-16 65.3 16)" fill="url(#earInnerGrad)" opacity="0.9"/>' +
+  '<ellipse cx="82" cy="42.5" rx="7" ry="5.4" fill="url(#muzzleGrad)" stroke="#5c4734" stroke-width="0.9"/>' +
+  '<ellipse cx="73" cy="43" rx="3.4" ry="2" fill="#eba0ad" opacity="0.5"/>' +
+  '<circle cx="76.5" cy="36" r="2.6" fill="#1e1815"/><circle cx="75.7" cy="35" r="0.9" fill="#ffffff"/>' +
+  '<ellipse cx="87.6" cy="41" rx="2" ry="1.6" fill="#d97a8c"/><path d="M87 43C85.5 45 83 45.2 81.8 44" stroke="#4a3725" stroke-width="1" stroke-linecap="round" fill="none"/>' +
+  '<g stroke="#f7efe4" stroke-width="0.8" stroke-linecap="round" opacity="0.9"><line x1="84" y1="42" x2="95" y2="39.5"/><line x1="84" y1="43.5" x2="96" y2="43.5"/><line x1="83.5" y1="45" x2="94" y2="47.5"/></g>' +
+  '<path d="M64 55C67 61 68 65 67 69L76 69C75 64 73 60 71 55Z" fill="url(#furBodyGrad)" stroke="#5c4734" stroke-width="1.1"/>' +
+  '<path d="M84 52C89 52 92 58 92 62C92 66 89 69 84 69C79 69 76 66 76 62C76 58 79 52 84 52Z" fill="url(#eggRubyGrad)" stroke="url(#eggGoldTrim)" stroke-width="1.3"/>' +
+  '<path d="M77.2 61L80 58.5L82.8 61L85.6 58.5L88.4 61L91 58.5" stroke="url(#eggGoldTrim)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>' +
+  '<circle cx="84" cy="65.5" r="1.3" fill="url(#eggGoldTrim)"/>' +
+  '<ellipse cx="75" cy="68" rx="6.5" ry="3.6" fill="url(#furHeadGrad)" stroke="#5c4734" stroke-width="1"/>' +
+  '</svg>';
+
+function hFlake(c) { return '<svg viewBox="0 0 20 20"><path d="M10 1.5V18.5M2.6 5.8L17.4 14.2M17.4 5.8L2.6 14.2" stroke="' + c + '" stroke-width="1.7" stroke-linecap="round" fill="none"/><circle cx="10" cy="10" r="2" fill="#ffffff"/></svg>'; }
+function hPetal(c, s) { return '<svg viewBox="0 0 20 20"><path d="M10 1.5C16.5 5.5 17.5 13.5 10 19C2.5 13.5 3.5 5.5 10 1.5Z" fill="' + c + '" stroke="' + s + '" stroke-width="0.9"/></svg>'; }
+function hHeart(c, st) { return '<svg viewBox="0 0 20 20"><path d="M10 18C3 12 1.5 8 1.5 5.8C1.5 3.4 3.4 1.8 5.6 1.8C7.4 1.8 9 2.8 10 4.4C11 2.8 12.6 1.8 14.4 1.8C16.6 1.8 18.5 3.4 18.5 5.8C18.5 8 17 12 10 18Z" fill="' + c + '" stroke="' + st + '" stroke-width="0.9"/></svg>'; }
+function hParticles(n, makeSvg, up) {
+  var h = "", i, left, sz, dur, del;
+  for (i = 0; i < n; i++) {
+    left = 3 + (i * 53) % 92; sz = (up ? 3.2 + (i % 4) * 0.8 : 1.5 + (i % 4) * 0.4).toFixed(2); dur = (up ? 9 : 6) + (i * 7) % 5; del = ((i * 1.7) % dur).toFixed(2);
+    h += '<div class="ptc p' + (up ? "DEF" : "ABC").charAt(i % 3) + '" style="left:' + left + '%;width:' + sz + 'vh;height:' + sz + 'vh;animation-duration:' + dur + 's;animation-delay:-' + del + 's">' + makeSvg(i) + '</div>';
+  }
+  return h;
+}
+function hBurst(col, under) {
+  var i, a, r2, ln = "", un = "", x1, y1, x2, y2;
+  for (i = 0; i < 12; i++) {
+    a = i * Math.PI / 6; r2 = i % 2 ? 15 : 18;
+    x1 = (20 + 6 * Math.cos(a)).toFixed(1); y1 = (20 + 6 * Math.sin(a)).toFixed(1); x2 = (20 + r2 * Math.cos(a)).toFixed(1); y2 = (20 + r2 * Math.sin(a)).toFixed(1);
+    if (under) un += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + under + '" stroke-width="4.6" stroke-linecap="round"/>';
+    ln += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="2.6" stroke-linecap="round"/>';
+  }
+  return '<svg viewBox="0 0 40 40">' + un + ln + '<circle cx="20" cy="20" r="2.6" fill="' + col + '"/></svg>';
+}
+function hFireworks(n, cols, under, cyc) {
+  var h = "", i;
+  for (i = 0; i < n; i++)
+    h += '<div class="fwb" style="left:' + (4 + i * (92 / (n - 1))).toFixed(1) + '%;top:' + (i % 2 ? "0.4vh" : "1.2vh") + (i % 3 === 1 ? ";width:8vh;height:8vh;margin-left:-4vh" : "") + ';animation-delay:' + (cyc * (0.40 + i * (0.46 / n))).toFixed(2) + 's">' + hBurst(cols[i % cols.length], under) + '</div>';
+  return h;
+}
+var H_GHIOCEL = '<svg viewBox="0 0 28 64"><path d="M14 64C14 44 14 28 18 17" stroke="#4f9d4a" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M13 64C6 54 5 44 8 36C12 44 14 54 13 64Z" fill="#5fb35a"/><path d="M15 64C22 55 23 46 20 39C16 46 14 55 15 64Z" fill="#6cc066"/><g transform="translate(18 17)"><path d="M0 0C-6 2 -8 12 -4 17C-1 13 0 7 0 0Z" fill="#ffffff" stroke="#bcd7bd" stroke-width="0.8"/><path d="M0 0C6 2 8 12 4 17C1 13 0 7 0 0Z" fill="#ffffff" stroke="#bcd7bd" stroke-width="0.8"/><path d="M0 1C-3 7 -2 15 0 19C2 15 3 7 0 1Z" fill="#ffffff" stroke="#bcd7bd" stroke-width="0.8"/><path d="M-1.6 17.5L1.6 17.5L0 20Z" fill="#7bc47f"/></g></svg>';
+var H_TCOL = [["#f06292", "#f8a5c2", "#c2185b"], ["#ff8a65", "#ffccbc", "#d84315"], ["#ffd54f", "#fff59d", "#f9a825"], ["#ec407a", "#f8bbd0", "#ad1457"]];
+function hTulipRow(n, from, to, hmin, hstep) {
+  var h = "", i, ht, left, c;
+  for (i = 0; i < n; i++) {
+    c = H_TCOL[i % 4]; left = from + i * ((to - from) / (n - 1)); ht = (hmin + ((i * 3) % 4) * hstep).toFixed(1);
+    h += '<div class="gh" style="left:' + left.toFixed(1) + '%;height:' + ht + 'vh;width:' + (ht * 0.4).toFixed(2) + 'vh;animation-delay:-' + ((i * 1.9 + 0.7) % 9).toFixed(1) + 's"><svg viewBox="0 0 40 100"><path d="M20 100V34" stroke="#4f9d4a" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M20 96C8 88 6 72 9 62C16 72 20 84 20 96Z" fill="#5fb35a"/><path d="M20 96C32 88 34 72 31 62C24 72 20 84 20 96Z" fill="#6cc066"/><path d="M6 6C6 24 12 38 20 38C28 38 34 24 34 6L27 14L20 2L13 14Z" fill="' + c[0] + '" stroke="' + c[2] + '" stroke-width="1.2" stroke-linejoin="round"/><path d="M20 2L27 14C30 22 26 32 20 38C14 32 10 22 13 14Z" fill="' + c[1] + '" opacity="0.85"/></svg></div>';
+  }
+  return h;
+}
+function hGhiocei(n) {
+  var h = "", i, ht, left;
+  for (i = 0; i < n; i++) {
+    left = 5 + i * (90 / (n - 1)); ht = (5 + ((i * 5) % 4) * 0.8).toFixed(1);
+    h += '<div class="gh" style="left:' + left.toFixed(1) + '%;height:' + ht + 'vh;width:' + (ht * 0.44).toFixed(2) + 'vh;animation-delay:-' + ((i * 1.3) % 9).toFixed(1) + 's">' + H_GHIOCEL + '</div>';
+  }
+  return h;
+}
+var H_KNOT = '<svg viewBox="0 0 90 50"><g fill="none" stroke-linecap="round"><path d="M45 16C34 0 8 2 8 14C8 25 32 24 45 16" stroke="#d63048" stroke-width="4.6"/><path d="M45 16C56 0 82 2 82 14C82 25 58 24 45 16" stroke="#d63048" stroke-width="4.6"/><path d="M45 16C40 26 30 34 24 42" stroke="#d63048" stroke-width="4.6"/><path d="M45 16C50 26 60 34 66 42" stroke="#d63048" stroke-width="4.6"/><path d="M45 16C34 0 8 2 8 14C8 25 32 24 45 16M45 16C56 0 82 2 82 14C82 25 58 24 45 16M45 16C40 26 30 34 24 42M45 16C50 26 60 34 66 42" stroke="#ffffff" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.9"/></g><circle cx="45" cy="16" r="4.4" fill="#b3202f"/><g stroke-linecap="round"><path d="M24 42L19 49M24 42L24 50M24 42L29 49" stroke="#d63048" stroke-width="2.2"/><path d="M24 42L21.5 49.5M24 42L26.5 49.5" stroke="#ffffff" stroke-width="1.4"/><path d="M66 42L61 49M66 42L66 50M66 42L71 49" stroke="#d63048" stroke-width="2.2"/><path d="M66 42L63.5 49.5M66 42L68.5 49.5" stroke="#ffffff" stroke-width="1.4"/></g></svg>';
+function hMtn(x, layer) {
+  var amp = layer ? 17 : 30, f1 = layer ? 0.046 : 0.0285, p1 = layer ? 1.3 : 0.4, f2 = layer ? 0.11 : 0.07, p2 = layer ? 0.7 : 2.1;
+  var a = Math.abs(Math.sin(x * f1 + p1)), peak = Math.pow(1 - a, 1.4);
+  return amp * (0.78 * peak + 0.22 * (0.5 + 0.5 * Math.sin(x * f2 + p2)));
+}
+function hHill(x, layer) {
+  var base = layer ? 9 : 16, a1 = layer ? 6 : 8, a2 = layer ? 3 : 4;
+  return base + a1 * Math.sin(x * (layer ? 0.034 : 0.021) + (layer ? 1.7 : 0.3)) + a2 * Math.sin(x * (layer ? 0.081 : 0.052) + 0.9);
+}
+function hRidge(kind, layer) {
+  var d = "M0 40", x, y;
+  for (x = 0; x <= 800; x += 10) { y = 40 - (kind === "mountains" ? hMtn(x, layer) : hHill(x, layer)); d += "L" + x + " " + y.toFixed(1); }
+  return d + "L800 40Z";
+}
+function hAddLand(hd, kind) {
+  var n = 8, i, W = hd.offsetWidth || 1000, vw = window.innerWidth / 100, vh = window.innerHeight / 100;
+  var lead = (kind === "mountains" ? 22 : 10.8) * vh, D = 102 * vw + 30 * vh, kf = "", segs = "", flowers = "", x;
+  var c = kind === "mountains" ? ["#eaf3fb", "#a9c4e0", "#ffffff", "#c4d9ee"] : ["#cde9bd", "#9ccf86", "#b9e0a3", "#7fbd63"];
+  var defs = '<defs><linearGradient id="lgB" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c[0] + '"/><stop offset="100%" stop-color="' + c[1] + '"/></linearGradient><linearGradient id="lgF" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + c[2] + '"/><stop offset="100%" stop-color="' + c[3] + '"/></linearGradient></defs>';
+  var body = defs + '<path d="' + hRidge(kind, 0) + '" fill="url(#lgB)"/><path d="' + hRidge(kind, 1) + '" fill="url(#lgF)"/>';
+  if (kind === "hills") for (i = 0; i < 30; i++) { x = (i * 53) % 800; flowers += '<circle cx="' + x + '" cy="' + (40 - hHill(x, 1) + 2 + (i % 3) * 2.2).toFixed(1) + '" r="0.9" fill="' + (i % 2 ? "#ffffff" : "#ffe082") + '"/>'; }
+  body += flowers;
+  for (i = 0; i < n; i++) {
+    var t = 0.38 + i * 0.004;                          /* tot reliefu apare cand porneste sania / iepurasul (mic decalaj intre felii) */
+    var a = t * 100, b = a + 6, cc = 86, d = 90;
+    kf += "@keyframes lnd" + i + " { 0%," + a.toFixed(1) + "% { transform:translateY(105%); } " + b.toFixed(1) + "% { transform:translateY(0); } " + cc.toFixed(1) + "% { transform:translateY(0); } " + d.toFixed(1) + "%,100% { transform:translateY(105%); } }\n";
+    segs += '<div class="lseg" style="left:' + (i * 12.5) + '%;width:12.7%;animation-name:lnd' + i + '"><svg viewBox="' + (i * 100) + ' 0 100 40" preserveAspectRatio="none">' + body + '</svg></div>';
+  }
+  var st = document.createElement("style");
+  st.id = "hLandKf"; st.appendChild(document.createTextNode(kf)); document.head.appendChild(st);
+  var land = document.createElement("div");
+  land.className = "land"; land.innerHTML = segs;
+  hd.insertBefore(land, hd.firstChild);
+}
+var H_CUPID =
+  '<svg viewBox="0 10 100 85" preserveAspectRatio="xMidYMid meet">' +
+  '<g class="cBob">' +
+  '<g class="cWing"><path d="M34 44C14 22 4 32 8 50C12 58 28 54 36 48Z" fill="#fff7fa" stroke="#d4a72c" stroke-width="1.4"/><path d="M30 46C16 34 12 40 14 48" stroke="#f3c6d2" stroke-width="1.2" fill="none"/></g>' +
+  '<ellipse cx="42" cy="60" rx="9" ry="13" fill="#f5c6a5"/>' +
+  '<path d="M32 64Q42 71 52 64L52 71Q42 78 32 71Z" fill="#ffffff" stroke="#e8b4c0" stroke-width="1"/>' +
+  '<path d="M37 72L33 88M47 72L51 88" stroke="#f5c6a5" stroke-width="5.2" stroke-linecap="round"/>' +
+  '<circle cx="44" cy="38" r="10.5" fill="#f5c6a5"/>' +
+  '<circle cx="37" cy="30" r="4.2" fill="#d9a441"/><circle cx="44" cy="27.5" r="4.6" fill="#d9a441"/><circle cx="51" cy="31" r="4" fill="#d9a441"/>' +
+  '<circle cx="49" cy="38.5" r="1.5" fill="#3a2a1f"/><ellipse cx="49.5" cy="43" rx="2.6" ry="1.6" fill="#f29bb0" opacity="0.7"/><path d="M45 44Q48 46 51 44" stroke="#b4584a" stroke-width="1" fill="none" stroke-linecap="round"/>' +
+  '<path d="M43 56L55 52" stroke="#f5c6a5" stroke-width="4.4" stroke-linecap="round"/>' +
+  '<path d="M47 55L68 50" stroke="#f5c6a5" stroke-width="5" stroke-linecap="round"/>' +
+  '<path d="M70 20C90 38 90 62 70 80" stroke="#8a5a2b" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="70.6" cy="50" r="2.6" fill="#d4a72c"/>' +
+  '</g>' +
+  '<path class="cPull" d="M70 20L56 50L70 80" stroke="#caa56b" stroke-width="1.2" fill="none"/><path class="cStraight" d="M70 20L70 80" stroke="#caa56b" stroke-width="1.2" fill="none"/>' +
+  '</svg>';
+var H_CPARROW = '<svg viewBox="0 0 64 12" preserveAspectRatio="none"><line x1="4" y1="6" x2="56" y2="6" stroke="#8a5a2b" stroke-width="2.2" stroke-linecap="round"/><path d="M56 2.4L64 6L56 9.6Z" fill="#c9931b"/><path d="M4 6L0 2L9 4ZM4 6L0 10L9 8Z" fill="#e0314f"/></svg>';
+var H_CPHEART =
+  '<svg viewBox="0 0 70 66"><defs><linearGradient id="cHrtG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff6b88"/><stop offset="100%" stop-color="#b3142f"/></linearGradient></defs>' +
+  '<path d="M35 62C9 44 3 29 3 20C3 11 10 6 18 6C24 6 32 9 35 15C38 9 46 6 52 6C60 6 67 11 67 20C67 29 61 44 35 62Z" fill="url(#cHrtG2)" stroke="#8f0f26" stroke-width="1.6"/>' +
+  '<path d="M11 18C11 13 14 10 19 10" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>' +
+  '<circle class="cS1" cx="35" cy="32" r="2.4" fill="#ffd54f"/><circle class="cS2" cx="35" cy="32" r="2.4" fill="#ffffff" stroke="#e0a82b" stroke-width="0.8"/><circle class="cS3" cx="35" cy="32" r="2.4" fill="#ffb3c1"/><circle class="cS4" cx="35" cy="32" r="2.4" fill="#ffd54f"/>' +
+  '<g transform="translate(20 8)"><path class="cMini" d="M0 4C-3 1-3-2 0-2C1-2 1.6-1.4 2-1C2.4-1.4 3-2 4-2C7-2 7 1 4 4L2 6Z" fill="#ff7a93"/></g><g transform="translate(46 6)"><path class="cMini" d="M0 4C-3 1-3-2 0-2C1-2 1.6-1.4 2-1C2.4-1.4 3-2 4-2C7-2 7 1 4 4L2 6Z" fill="#ffc2d1" stroke="#e0314f" stroke-width="0.6"/></g>' +
+  '</svg>';
+function hCupidFit() {
+  var cu = document.querySelector(".cupid"), st = document.getElementById("hCupidKf");
+  if (!cu) { if (st) st.parentNode.removeChild(st); return; }
+  var vh = window.innerHeight / 100, T = Math.max(10, cu.offsetWidth - 17 * vh).toFixed(1);
+  var css = "@keyframes cArrowT { 0% { opacity:0; transform:translateX(0); } 5%,34% { opacity:1; transform:translateX(0); animation-timing-function:cubic-bezier(0.4,0,1,0.7); } 50%,86% { opacity:1; transform:translateX(" + T + "px); } 94%,100% { opacity:0; transform:translateX(" + T + "px); } }";
+  if (!st) { st = document.createElement("style"); st.id = "hCupidKf"; document.head.appendChild(st); }
+  if (st._css !== css) { st._css = css; st.textContent = css; }
+}
+function hLux(inner, cls) { return '<div class="lux-emblem' + (cls ? " " + cls : "") + '">' + inner + '</div>'; }
+
+function applyHolidayTheme() {
+  var hd = document.querySelector(".header"), root = document.documentElement, i;
+  if (!hd) return;
+  var olds = hd.querySelectorAll(".greet-fit, .fx-wrap, .flag-layer, .land, .bed"), names = ["has-greet", "ro-day", "ny-day", "xmas-day", "spring-red", "spring-pink", "easter-day", "valentine-day"];
+  for (i = 0; i < olds.length; i++) hd.removeChild(olds[i]);
+  var oldKf = document.getElementById("hLandKf"); if (oldKf) oldKf.parentNode.removeChild(oldKf);
+  var oldCk = document.getElementById("hCupidKf"); if (oldCk) oldCk.parentNode.removeChild(oldCk);
+  for (i = 0; i < names.length; i++) root.classList.remove(names[i]);
+  HKIND = "";
+  if (typeof GREETINGS !== "undefined" && !GREETINGS) { fitBrand(); return; }
+  var kind = (GREET_FORCE || (location.hash || "").replace("#", "")).toLowerCase();
+  if (kind === "off") { fitBrand(); return; }
+  if (!/^(valentine|romania|craciun|anulnou|martisor|femei|paste|inviat)$/.test(kind)) kind = pickHoliday();
+  if (!kind) { fitBrand(); return; }
+  HKIND = kind;
+
+  var cyc = parseFloat(getComputedStyle(root).getPropertyValue("--greet-cycle")) || 12;
+  var LITE = PERF === "lite" || PERF === "medium";
+  var t0 = todayParts(), yr = t0.month >= 7 ? t0.year + 1 : t0.year;
+  var EGG = hLux('<svg viewBox="0 0 64 64" fill="none"><defs><linearGradient id="eggRubyStatic" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d93848"/><stop offset="55%" stop-color="#9c1926"/><stop offset="100%" stop-color="#5e0b13"/></linearGradient><linearGradient id="eggGoldStatic" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe082"/><stop offset="55%" stop-color="#d4a72c"/><stop offset="100%" stop-color="#8c6208"/></linearGradient></defs><path d="M32 8C43 8 50 25 50 36C50 47 42 56 32 56C22 56 14 47 14 36C14 25 21 8 32 8Z" fill="url(#eggRubyStatic)" stroke="url(#eggGoldStatic)" stroke-width="2"/><path d="M16 31L21.5 26L27 31L32 26L37 31L42.5 26L48 31" stroke="url(#eggGoldStatic)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="15" y1="38" x2="49" y2="38" stroke="url(#eggGoldStatic)" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="32" cy="45" r="2.5" fill="url(#eggGoldStatic)"/></svg>');
+  var cfg = {
+    valentine: { l1:HOLIDAY_14FEB_TXT, cls:"valentine-day", gc:"#8c1c30",
+      emb:hLux('<svg viewBox="0 0 64 64"><defs><linearGradient id="hrtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d6314f"/><stop offset="100%" stop-color="#7a0f27"/></linearGradient><linearGradient id="hrtGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe082"/><stop offset="100%" stop-color="#b8860b"/></linearGradient></defs><path d="M32 54C12 38 7 27 7 20C7 13 12.5 8.5 18.5 8.5C24 8.5 29 11.5 32 16C35 11.5 40 8.5 45.5 8.5C51.5 8.5 57 13 57 20C57 27 52 38 32 54Z" fill="url(#hrtG)" stroke="url(#hrtGold)" stroke-width="2"/><path d="M14 20C14 15 18 12.5 21.5 12.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/></svg>', "hb"),
+      fx:function () { return '<div class="cupid"><div class="cpCupid">' + H_CUPID + '</div><div class="cpArrow">' + H_CPARROW + '</div><div class="cpHeart">' + H_CPHEART + '</div></div>' + hParticles(LITE ? 3 : 9, function (k) { return k % 3 === 0 ? hHeart("rgba(255,160,180,0.75)", "rgba(255,255,255,0.8)") : (k % 3 === 1 ? hHeart("rgba(200,45,75,0.6)", "rgba(255,255,255,0.7)") : hHeart("rgba(255,120,150,0.65)", "rgba(255,255,255,0.75)")); }, true); } },
+    romania: { l1:"LA MULȚI ANI,", l2:"ROMÂNIA!", big:1, cls:"ro-day", gc:"#ffffff",
+      emb:hLux('<svg viewBox="0 0 60 40"><rect width="20" height="40" rx="2" fill="#002b7f"/><rect x="20" width="20" height="40" fill="#fcd116"/><rect x="40" width="20" height="40" rx="2" fill="#ce1126"/></svg>', "flagtile"),
+      fx:function () { return hFireworks(LITE ? 6 : 12, ["#ffffff", "#ffe066", "#cfe6ff"], "rgba(10,20,80,0.55)", cyc); } },
+    craciun: { l1:"CRĂCIUN FERICIT!", cls:"xmas-day", land:"mountains", gc:"#8f1d24",
+      emb:hLux('<svg viewBox="0 0 64 64"><path d="M32 8L42 24H36L46 38H38L50 54H14L26 38H18L28 24H22Z" fill="#2e7d4f"/><rect x="29" y="54" width="6" height="6" fill="#7a4a1f"/><path d="M32 3L33.8 8.2L39 8.6L35 12L36.2 17L32 14.2L27.8 17L29 12L25 8.6L30.2 8.2Z" fill="#f4c75a"/><circle cx="26" cy="40" r="2.4" fill="#d63048"/><circle cx="38" cy="47" r="2.4" fill="#f4c75a"/><circle cx="30" cy="30" r="2" fill="#d63048"/></svg>'),
+      fx:function () { return '<div class="sleigh">' + H_SLEIGH + '</div>' + hParticles(LITE ? 4 : 14, function (k) { return hFlake(k % 2 ? "#8fc0ea" : "#6fb0e6"); }); } },
+    anulnou: { l1:"AN NOU FERICIT!", cls:"ny-day", gc:"#f4c75a",
+      emb:hLux('<span class="yr">' + yr + '</span>', "dark"),
+      fx:function () { return hFireworks(LITE ? 7 : 16, ["#ffd54f", "#ff5c7a", "#4fc3f7", "#7ae582", "#b388ff"], "", cyc); } },
+    martisor: { l1:"MĂRȚIȘOR FERICIT!", cls:"spring-red", gc:"#b3202f",
+      emb:'<div class="hang"><svg viewBox="0 0 48 100"><path d="M24 0V38" stroke="#d63048" stroke-width="3.2"/><path d="M24 0V38" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="3 3"/><path d="M24 74C8 62 8 44 18 44C22 44 24 47 24 50C24 47 26 44 30 44C40 44 40 62 24 74Z" fill="#d63048" stroke="#a01f33" stroke-width="1.2"/><ellipse cx="19" cy="51" rx="2.6" ry="1.6" transform="rotate(-30 19 51)" fill="#ffffff" opacity="0.7"/><path d="M24 74L18 92M24 74L24 96M24 74L30 92" stroke="#d63048" stroke-width="2.2" stroke-linecap="round"/><path d="M24 74L21 94M24 74L27 94" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/><circle cx="18" cy="93" r="1.8" fill="#d63048"/><circle cx="24" cy="97" r="1.8" fill="#ffffff" stroke="#d63048" stroke-width="0.8"/><circle cx="30" cy="93" r="1.8" fill="#d63048"/></svg></div>',
+      fx:function () { return '<div class="knot k1">' + H_KNOT + '</div><div class="knot k2">' + H_KNOT + '</div>' + hParticles(LITE ? 4 : 12, function (k) { return k % 2 ? hPetal("#d63048", "#a01f33") : hPetal("#ffffff", "#e0aab4"); }); } },
+    femei: { l1:HOLIDAY_8MARTIE_TXT, cls:"spring-pink", gc:"#c2185b",
+      emb:'<div class="tulip"><svg viewBox="0 0 84 100"><g fill="none" stroke="#4f9d4a" stroke-width="3" stroke-linecap="round"><path d="M42 34V100"/><path d="M20 55V100"/><path d="M64 60V100"/></g><path d="M42 100C30 88 28 76 32 66C40 76 44 88 42 100Z" fill="#5fb35a"/><path d="M42 100C54 88 56 76 52 66C44 76 40 88 42 100Z" fill="#6cc066"/><g transform="translate(18 -8)"><path d="M12 18C12 32 18 42 24 42C30 42 36 32 36 18L30 24L24 14L18 24Z" fill="#f06292" stroke="#c2185b" stroke-width="1.2" stroke-linejoin="round"/><path d="M24 14L30 24C32 30 29 38 24 42C19 38 16 30 18 24Z" fill="#f8a5c2" opacity="0.85"/></g><g transform="translate(-1.6 17.4) scale(0.9)"><path d="M12 18C12 32 18 42 24 42C30 42 36 32 36 18L30 24L24 14L18 24Z" fill="#ff8a65" stroke="#d84315" stroke-width="1.3" stroke-linejoin="round"/><path d="M24 14L30 24C32 30 29 38 24 42C19 38 16 30 18 24Z" fill="#ffccbc" opacity="0.85"/></g><g transform="translate(42.4 22) scale(0.9)"><path d="M12 18C12 32 18 42 24 42C30 42 36 32 36 18L30 24L24 14L18 24Z" fill="#ffd54f" stroke="#f9a825" stroke-width="1.3" stroke-linejoin="round"/><path d="M24 14L30 24C32 30 29 38 24 42C19 38 16 30 18 24Z" fill="#fff59d" opacity="0.85"/></g></svg></div>',
+      fx:function () { return hParticles(LITE ? 2 : 6, function (k) { return k % 2 ? hPetal("#f48fb1", "#d81b60") : hPetal("#f8bbd0", "#e57399"); }) + hGhiocei(LITE ? 4 : 9); },
+      bed:function () { return hTulipRow(LITE ? 3 : 6, 3, 33, 5.0, 0.5) + hTulipRow(2, 37, 41.5, 10.4, 0.5) + hTulipRow(LITE ? 3 : 5, 58, 82, 10.4, 0.5); } },
+    paste: { l1:"PAȘTE FERICIT!", cls:"easter-day", land:"hills", gc:"#8f1d24", emb:EGG, fx:function () { return '<div class="bunny">' + H_BUNNY + '</div>'; } },
+    inviat: { l1:"HRISTOS A ÎNVIAT!", cls:"easter-day", land:"hills", gc:"#8f1d24", emb:EGG, fx:function () { return '<div class="bunny">' + H_BUNNY + '</div>'; } }
+  }[kind];
+
+  var brandTxt = (document.querySelector(".brand-top") || {}).textContent || "";
+  var fit = document.createElement("div");
+  fit.className = "greet-fit" + (cfg.big ? " greet-big" : "");
+  fit.innerHTML = '<div class="greet-anim" style="--gc:' + cfg.gc + '">' + cfg.emb + '<div class="greet-copy"><div class="greet-l1">' + cfg.l1 + '</div>' + (cfg.big ? "" : '<div class="greet-div"></div>') + '<div class="greet-l2">' + (cfg.l2 || brandTxt) + '</div></div></div>';
+  hd.appendChild(fit);
+  var fx = document.createElement("div");
+  fx.className = "fx-wrap";
+  fx.innerHTML = cfg.fx();
+  hd.appendChild(fx);
+  if (cfg.land) hAddLand(hd, cfg.land);
+  if (kind === "valentine") hCupidFit();
+  if (cfg.bed) { var bd = document.createElement("div"); bd.className = "bed"; bd.innerHTML = cfg.bed(); hd.insertBefore(bd, hd.firstChild); }
+  if (kind === "romania") { var fl = document.createElement("div"); fl.className = "flag-layer"; fl.innerHTML = '<div class="flag-wave"></div>'; hd.insertBefore(fl, hd.firstChild); }
+  root.classList.add("has-greet");
+  root.classList.add(cfg.cls);
+  fitBrand(); fitGreet();
+}
+
+function hZoom() { return (typeof ZOOM !== "undefined" && ZOOM) ? ZOOM : 1; }
+function fitGreet() {
+  var fit = document.querySelector(".greet-fit"), hd = document.querySelector(".header"), wr = document.querySelector(".weather-row");
+  if (!fit || !hd || !wr) return;
+  fit.style.transform = "none";
+  var nat = fit.offsetWidth, h = fit.offsetHeight, z = hZoom();
+  if (!nat || !h) return;
+  var avail = (wr.getBoundingClientRect().left - fit.getBoundingClientRect().left) / z - 14;
+  if (/ro-day/.test(document.documentElement.className)) { var r1 = hd.getBoundingClientRect(); avail = Math.min(avail, (r1.left + r1.width / 3 - fit.getBoundingClientRect().left) / z - 10); }
+  if (/spring-red|valentine-day/.test(document.documentElement.className)) { var rs = hd.getBoundingClientRect(); avail = Math.min(avail, (rs.left + rs.width * 0.34 - fit.getBoundingClientRect().left) / z - 8); }
+  var k = Math.min(1, avail / nat, (hd.clientHeight * 0.92) / h);
+  fit.style.transform = "scale(" + k.toFixed(3) + ")";
+}
+/* TITLUL SE POTRIVESTE SINGUR PE ECRAN (latime si inaltime) */
+function fitBrand() {
+  var box = document.querySelector(".brand-box"), hd = document.querySelector(".header"), wr = document.querySelector(".weather-row");
+  if (!box || !hd || !wr) return;
+  box.style.transform = "none";
+  var nat = box.offsetWidth, bh = box.offsetHeight, z = hZoom();
+  if (!nat || !bh) return;
+  var avail = (wr.getBoundingClientRect().left - box.getBoundingClientRect().left) / z - 14;
+  if (/ro-day/.test(document.documentElement.className)) { var r0 = hd.getBoundingClientRect(); avail = Math.min(avail, (r0.left + r0.width / 3 - box.getBoundingClientRect().left) / z - 10); }
+  if (/spring-red|valentine-day/.test(document.documentElement.className)) { var rb = hd.getBoundingClientRect(); avail = Math.min(avail, (rb.left + rb.width * 0.34 - box.getBoundingClientRect().left) / z - 6); }
+  var kx = avail / nat, ky = (hd.clientHeight * 0.9) / bh, k = Math.min(1, kx, ky);
+  box.style.transform = k < 1 ? "scale(" + k.toFixed(3) + ")" : "scaleX(" + Math.min(BRAND_MAX_SCALE, kx).toFixed(3) + ")";
+}
+function hAutoCheck() {
+  if (GREET_FORCE || location.hash || (typeof GREETINGS !== "undefined" && !GREETINGS)) return;
+  var k = ""; try { k = pickHoliday(); } catch (e) {}
+  if (k !== HKIND) applyHolidayTheme();
+}
+function fitAll() { fitBrand(); fitGreet(); hCupidFit(); }
+applyHolidayTheme();
+var rzT = 0;
+window.addEventListener("resize", function () { clearTimeout(rzT); rzT = setTimeout(fitAll, 150); });
+window.addEventListener("orientationchange", function () { setTimeout(fitAll, 200); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+fitAll(); setTimeout(fitAll, 600);
+setInterval(hAutoCheck, 60000);
+fetchRates(); setInterval(fetchRates, RATES_POLL_MS);
+fetchValutare(); setInterval(fetchValutare, RATES_POLL_MS);
+tick(); setInterval(tick, 1000);
+fetchWeather(); setInterval(fetchWeather, WEATHER_POLL_MS);
+</script>
+</body>
+</html>
